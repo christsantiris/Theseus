@@ -83,7 +83,7 @@ const JET_BANKS := [
 const TIPS := [
 	{"x": 240, "end": 480, "text": "Duck high tridents. Stand and counter after."},
 	{"x": 976, "end": 1184, "text": "Low blades: jump or retreat, then counter."},
-	{"x": 1424, "end": 1552, "text": "Tides slow Theseus. Climb higher or wait for low tide."},
+	{"x": 1424, "end": 1552, "text": "Above half tide, all Merfolk lunge. Jump or back away."},
 	{"x": 5520, "end": 5680, "text": "Defeat the captain to open Poseidon's sanctuary."},
 	{"x": 1980, "end": 2052, "text": "Bubbles warn of water jets. Cross after they die down."},
 	{"x": 3944, "end": 4020, "text": "Give yourself extra time to cross the jets at high tide."},

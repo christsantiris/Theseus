@@ -187,8 +187,9 @@ Before accepting a device build, play each level and check simultaneous touches,
 Generated builds live in the ignored `builds/` directory. Export credentials and Godot's `.godot/` cache remain ignored.
 
 Atlantis adds a repeating fill/drain tide. Water reduces Theseus's horizontal
-speed by up to 30% and slows his walk cadence; Merfolk retain their Level 8
-speeds. Jump height, touch-jump release behavior, attack timing, and controls
-are unchanged. The tide indicator stays inside the HUD safe area. The render
+speed by up to 30% and slows his walk cadence. Above half tide, all Merfolk pursue at double
+speed and charge with a Spartoi-style lunge. At half tide or lower, they use
+their normal attacks. Read the tide from the waterline. Theseus keeps the same jump height
+and attack timing. The render
 profile regression compares underwater physics and sword-frame histories at
 native, simulator preview, 540p, and 720p budgets.

@@ -138,13 +138,14 @@ controls.
 ### Atlantis
 
 Atlantis is a partially flooded city with dry marble causeways, ring canals,
-a palace climb, and Poseidon's sanctuary. Merfolk trident guards make high
-thrusts that can be ducked; Reefblades make low lunges that can be jumped.
+a palace climb, and Poseidon's sanctuary. At half tide or lower, duck under
+Merfolk trident thrusts and jump over Reefblade lunges.
 Sixteen Merfolk encounters include the elite captain guarding the exit.
 A repeating tide floods and drains the causeways. Water slows Theseus by up to
-30% while Merfolk keep their full Level 8-scaled speed. Higher platforms reduce
-the drag. Three banks of water jets interrupt the causeways. Watch for bubbles
-and cross after the burst. Watch the waterline to read the tide.
+30%. Above half tide, all Merfolk pursue at double speed and charge with a
+Spartoi-style lunge. Jump over the charge or back away. Higher
+platforms reduce the drag. Three banks of water jets interrupt the causeways.
+Watch for bubbles and cross after the burst. Watch the waterline to read the tide.
 The shallow canals remain safe to fall into and can be climbed out of with Jump.
 
 One continuous landscape and grounded wave-carved walls, bronze Poseidon

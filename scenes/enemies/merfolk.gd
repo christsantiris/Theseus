@@ -7,11 +7,19 @@ const TRIDENT_FEET := [400, 401, 401, 401, 402, 402, 402, 403]
 const BLADE_FEET := [401, 402, 401, 401, 405, 406, 405, 405]
 const ACTIVE_SECONDS := 0.18
 const LUNGE_SPEED := 100.0
+const HIGH_TIDE_PURSUIT_MULTIPLIER := 2.0
+# Match the Spartoi charge while keeping the Merfolk's held-weapon art.
+const TIDE_LUNGE_RANGE := 64.0
+const TIDE_LUNGE_SPEED := 120.0
+const TIDE_LUNGE_SECONDS := 0.22
+const TIDE_LUNGE_WINDUP := 0.45
 @export var reefblade := false
 @onready var weapon: Area2D = $Weapon
 var _state := "patrol"
 var _state_time := 0.0
 var _cooldown := 0.9
+var _tide_aggressive := false
+var _tide_lunge_committed := false
 var _flash := 0.0
 var _strike_hits := {}
 var _cell_size := Vector2.ZERO
@@ -72,8 +80,18 @@ func _deals_contact() -> bool:
 	return false
 
 
+func set_tide_aggression(aggressive: bool) -> void:
+	var previous_cooldown := _attack_cooldown()
+	_tide_aggressive = aggressive
+	_cooldown *= _attack_cooldown() / previous_cooldown
+
+
+func _attack_cooldown() -> float:
+	return _rest(0.45 if _tide_aggressive else 1.25)
+
+
 func _tick(delta: float) -> void:
-	_update_focus()
+	_update_focus(128.0 if _tide_aggressive else 96.0)
 	_state_time += delta
 	_flash = maxf(0.0, _flash - delta)
 	if not is_on_floor():
@@ -83,28 +101,39 @@ func _tick(delta: float) -> void:
 		return
 	match _state:
 		"patrol":
-			_move_with_focus(walk_speed, 34.0 if reefblade else 28.0, delta)
+			var speed_multiplier := HIGH_TIDE_PURSUIT_MULTIPLIER if _tide_aggressive and _has_focus else 1.0
+			_move_with_focus(walk_speed * speed_multiplier, 34.0 if reefblade else 28.0, delta)
 			_play_locomotion("walk")
+			sprite.speed_scale = speed_multiplier
 			_cooldown = maxf(0.0, _cooldown - delta)
-			if _cooldown <= 0.0 and _can_engage() and (not reefblade or _can_lunge()):
-				_enter("windup")
+			if _cooldown <= 0.0 and _can_engage():
+				if not (reefblade or _tide_aggressive) or _can_lunge(_tide_aggressive):
+					_enter("windup")
 		"windup":
 			velocity.x = 0.0
-			if _state_time >= _telegraph(0.65 if reefblade else 0.70):
-				_enter("strike" if not reefblade or _can_lunge() else "recover")
+			var windup := TIDE_LUNGE_WINDUP if _tide_lunge_committed else (0.65 if reefblade else 0.70)
+			if _state_time >= _telegraph(windup):
+				var safe := not (reefblade or _tide_lunge_committed) or _can_lunge(_tide_lunge_committed)
+				_enter("strike" if safe else "recover")
 		"strike":
-			if _state_time >= ACTIVE_SECONDS or (reefblade and (is_on_wall() or not _floor_ahead())):
+			var duration := TIDE_LUNGE_SECONDS if _tide_lunge_committed else ACTIVE_SECONDS
+			var lunging := reefblade or _tide_lunge_committed
+			if _state_time >= duration or (lunging and (is_on_wall() or not _floor_ahead())):
 				_enter("recover")
 			else:
-				velocity.x = direction * LUNGE_SPEED if reefblade else 0.0
+				if lunging:
+					velocity.x = direction * (TIDE_LUNGE_SPEED if _tide_lunge_committed else LUNGE_SPEED)
 				_strike()
 		"recover":
 			velocity.x = 0.0
 			if _has_focus:
 				_face_player(FOCUS_HEIGHT)
 			_play("hurt" if _flash > 0.0 else "recover")
-			if _state_time >= _punish(1.05 if reefblade else 1.10):
-				_cooldown = _rest(1.25)
+			var recovery := 1.05 if reefblade else 1.10
+			if _tide_aggressive:
+				recovery = 0.85
+			if _state_time >= _punish(recovery):
+				_cooldown = _attack_cooldown()
 				_enter("patrol")
 	sprite.modulate = Color(1.5, 1.5, 1.5) if _flash > 0.0 else Color.WHITE
 	queue_redraw()
@@ -112,14 +141,16 @@ func _tick(delta: float) -> void:
 
 func _can_engage() -> bool:
 	var target := _player()
-	if target == null or target.get("health") == 0 or not _player_close(48.0 if reefblade else 38.0, 12.0 if reefblade else 1.5):
+	var reach := TIDE_LUNGE_RANGE if _tide_aggressive else (48.0 if reefblade else 38.0)
+	var height := 24.0 if _tide_aggressive else (12.0 if reefblade else 1.5)
+	if target == null or target.get("health") == 0 or not _player_close(reach, height):
 		return false
 	return _can_see_player() and _supported_path(absf(target.global_position.x - global_position.x))
 
 
-func _can_lunge() -> bool:
-	var origin := global_position + Vector2(0, -8)
-	var ahead := body_half_width + LUNGE_SPEED * ACTIVE_SECONDS + 2.0
+func _can_lunge(tide_lunge := false) -> bool:
+	var origin := global_position + Vector2(0, -12 if tide_lunge else -8)
+	var ahead := TIDE_LUNGE_SPEED * TIDE_LUNGE_SECONDS + 24.0 if tide_lunge else body_half_width + LUNGE_SPEED * ACTIVE_SECONDS + 2.0
 	var space := get_world_2d().direct_space_state
 	var wall := PhysicsRayQueryParameters2D.create(origin, origin + Vector2(direction * ahead, 0), 1)
 	if not space.intersect_ray(wall).is_empty():
@@ -142,10 +173,19 @@ func _enter(next: String) -> void:
 	_state = next
 	_state_time = 0.0
 	velocity.x = 0.0
-	weapon.position = Vector2(direction * 18.0, -14.0 if reefblade else -41.0)
+	if next == "windup":
+		# Finish the attack that was telegraphed if the tide turns mid-swing.
+		_tide_lunge_committed = _tide_aggressive
+	elif next != "strike":
+		_tide_lunge_committed = false
+	var hit_height := -20.0 if _tide_lunge_committed else (-14.0 if reefblade else -41.0)
+	weapon.position = Vector2(direction * 18.0, hit_height)
+	var shape := $Weapon/CollisionShape2D.shape as RectangleShape2D
+	shape.size.y = 12.0 if reefblade or _tide_lunge_committed else 6.0
 	if next == "strike":
 		_strike_hits.clear()
 	if next != "patrol":
+		sprite.speed_scale = 1.0
 		_play(next)
 
 

@@ -1,8 +1,11 @@
 extends Node2D
 
+signal merfolk_aggression_changed(aggressive: bool)
+
 const Layout := preload("res://scenes/levels/level_8_layout.gd")
 const LOW_Y := 304.0
 const HIGH_Y := 128.0
+const MID_Y := (LOW_Y + HIGH_Y) * 0.5
 const LOW_SECONDS := 4.0
 const FILL_SECONDS := 8.0
 const HIGH_SECONDS := 6.0
@@ -14,6 +17,7 @@ const FULL_DRAG_DEPTH := 32.0
 var player: CharacterBody2D
 var elapsed := 0.0
 var water_y := LOW_Y
+var _merfolk_aggressive := false
 var _surface_runs: Array[Rect2] = []
 var _puddles: Array[Node2D] = []
 
@@ -21,7 +25,7 @@ var _puddles: Array[Node2D] = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	# Apply drag before Theseus's input and movement step, on the physics clock.
-	process_priority = -2
+	process_physics_priority = -2
 	z_index = 8
 	_build_surface_runs()
 	for canal: Dictionary in Layout.CANALS:
@@ -57,6 +61,10 @@ func _process(_delta: float) -> void:
 
 func _sync_tide() -> void:
 	water_y = height_at(elapsed)
+	var aggressive := water_y < MID_Y
+	if aggressive != _merfolk_aggressive:
+		_merfolk_aggressive = aggressive
+		merfolk_aggression_changed.emit(aggressive)
 	if is_instance_valid(player):
 		player.set_environment_speed_multiplier(speed_at(player.global_position.y, water_y))
 	for puddle in _puddles:

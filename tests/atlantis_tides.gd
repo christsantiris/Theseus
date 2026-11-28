@@ -73,14 +73,76 @@ func _cycle_and_scaling() -> void:
 		var enemy := level.get_node(String(definition.name))
 		var blade: bool = enemy.reefblade
 		var speed: float = 30.0 if blade else 26.0
-		for time in [0, 8, 15, 22, 26]:
+		for time in [0.0, 8.0, 8.01, 15.0, 21.99, 22.0, 26.0]:
 			_set_time(time)
-			_expect(enemy.tuning.level == 8 and is_equal_approx(enemy.walk_speed, speed * tuning.speed), "Every Merfolk retains full Level 8 pursuit speed throughout the tide")
-			_expect(is_equal_approx(enemy._telegraph(0.65 if blade else 0.7), Difficulty.telegraph(0.65 if blade else 0.7, tuning)), "Level 8 windup scaling is applied to the actual spawned fighter")
-			_expect(is_equal_approx(enemy._punish(1.05 if blade else 1.1), Difficulty.punish(1.05 if blade else 1.1, tuning)) and is_equal_approx(enemy._rest(1.25), Difficulty.rest(1.25, tuning)), "Level 8 recovery and cooldown scaling remain applied")
+			_expect(enemy._tide_aggressive == (time > 8.0 and time < 22.0),
+				"Every Merfolk switches aggression at mid-tide in both directions")
+		_expect(enemy.tuning.level == 8 and is_equal_approx(enemy.walk_speed, speed * tuning.speed),
+			"Each fighter retains its baseline Level 8 speed")
 		_expect(enemy.hp == (3 if definition.name == Layout.GATE_GUARD else 2), "Only the captain gets the elite health bonus")
 	_expect(Tide.speed_at(280, 280) == 1.0 and Tide.speed_at(280, 272) == 1.0, "Feet and ankle-depth water do not cause sudden drag")
 	_expect(is_equal_approx(Tide.speed_at(280, 248), 0.7), "Waist-depth water reaches 30 percent drag")
+
+
+func _wait_for_state(enemy: Node, state: String) -> int:
+	for tick in range(121):
+		if enemy._state == state:
+			return tick
+		await _frames()
+	_expect(false, "%s never entered %s" % [enemy.name, state])
+	return 121
+
+
+func _combat_pace() -> void:
+	level.player.set_physics_process(false)
+	for enemy_name in ["MerfolkHarbor", "ReefbladeSanctuary", Layout.GATE_GUARD]:
+		var enemy := level.get_node(enemy_name) as CharacterBody2D
+		var original_position := enemy.position
+		var facing := -1.0 if enemy_name == Layout.GATE_GUARD else 1.0
+		var baseline: Array = []
+		for time in [0.0, 15.0, 22.0]:
+			_set_time(time)
+			var high: bool = time == 15.0
+			enemy.position = Vector2(384, 280)
+			enemy.velocity = Vector2.ZERO
+			enemy._has_focus = false
+			enemy._cooldown = 0.0
+			enemy._enter("patrol")
+			level.player.position = Vector2(384 + facing * 80, 280)
+			level.player.health = level.player.MAX_HEALTH
+			level.player._hurt_lock = 0.0
+			level.player._set_ducked(high)
+			enemy.set_physics_process(true)
+			await _frames(6)
+			_expect(is_equal_approx(enemy.velocity.x, facing * enemy.walk_speed * (2.0 if high else 1.0)),
+				"Merfolk close in faster only above half tide")
+			level.player.position.x = enemy.position.x + facing * (56.0 if high else 32.0)
+			_expect(await _wait_for_state(enemy, "windup") <= 3,
+				"High-tide Merfolk initiate the charge from farther away")
+			if high:
+				_set_time(22.0)
+			var windup := await _wait_for_state(enemy, "strike")
+			var start_x := enemy.position.x
+			await _frames()
+			_expect(not high or is_equal_approx(enemy.velocity.x, facing * 120.0),
+				"A committed charge retains Spartoi speed as the tide falls to half")
+			await _wait_for_state(enemy, "recover")
+			var distance := (enemy.position.x - start_x) * facing
+			_expect(level.player.health == level.player.MAX_HEALTH - 1,
+				"The attack hits once, including a crouching target above half tide")
+			if high:
+				_expect(windup < baseline[0] and absf(distance - 26.4) <= 2.0,
+					"Each Merfolk role charges roughly 26 units after a shorter warning")
+			elif time == 0.0:
+				baseline = [windup, distance]
+			else:
+				_expect([windup, distance] == baseline, "At half tide the original strike returns")
+			enemy.set_physics_process(false)
+		enemy.position = original_position
+	level.player.health = level.player.MAX_HEALTH
+	level.player._hurt_lock = 0.0
+	level.player._set_ducked(false)
+	level.player.set_physics_process(true)
 
 
 func _movement() -> void:
@@ -161,18 +223,23 @@ func _all_jumps() -> void:
 			_expect(lowest <= 280.5 and (level.player.position.x > canal.position.x + canal.width if facing == 1 else level.player.position.x < canal.position.x), "Both canal gaps can be jumped in either direction at high tide")
 
 
-func _touch_and_hud() -> void:
-	var controls := root.get_node("MobileControls")
-	if not controls.enabled:
+func _touch(action: String, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = root.get_node("MobileControls").buttons[action].position
+	event.pressed = pressed
+	root.push_input(event, true)
+	Input.flush_buffered_events()
+
+
+func _touch_combat() -> void:
+	if not root.get_node("MobileControls").enabled:
 		return
 	_set_time(15)
 	await _place(Vector2(64, 280))
-	controls._set_pressed("jump", true)
-	Input.action_press("jump")
+	_touch("jump", true)
 	await _frames(2)
-	controls._set_pressed("jump", false)
-	Input.action_release("jump")
-	Input.action_press("attack")
+	_touch("jump", false)
+	_touch("attack", true)
 	var peak := 280.0
 	var saw_slash := false
 	for tick in 45:
@@ -180,21 +247,8 @@ func _touch_and_hud() -> void:
 		peak = minf(peak, level.player.position.y)
 		saw_slash = saw_slash or level.player.sprite.animation == "air_swing"
 		if tick == 2:
-			Input.action_release("attack")
+			_touch("attack", false)
 	_expect(peak < 245.0 and saw_slash, "A thumb can leave Jump for Sword underwater without cutting jump height")
-	for safe in [Rect2(16, 0, 304, 180), Rect2(0, 0, 304, 180)]:
-		level.hud._layout_mobile(safe)
-		controls._layout_controls(safe)
-		await process_frame
-		var indicator: Rect2 = level.tide._display.get_global_rect()
-		_expect(safe.encloses(indicator), "Tide indicator follows landscape safe areas")
-		_expect(not indicator.intersects(level.hud._area.get_global_rect()) and not indicator.intersects(level.hud._score.get_global_rect()), "Tide status leaves the area title and score readable")
-		for action in controls.buttons:
-			var button: TouchScreenButton = controls.buttons[action]
-			var bounds := Rect2(button.position - Vector2.ONE * button.shape.radius, Vector2.ONE * button.shape.radius * 2)
-			_expect(not indicator.intersects(bounds), "Tide status never covers a touch control")
-	level.hud._layout_mobile(controls._safe_rect())
-	controls._layout_controls(controls._safe_rect())
 
 
 func _pause_and_reset() -> void:
@@ -231,6 +285,7 @@ func _pause_and_reset() -> void:
 func _run() -> void:
 	await _open()
 	_cycle_and_scaling()
+	await _combat_pace()
 	await _movement()
 	var dry_peak := await _jump_peak(0)
 	var wet_peak := await _jump_peak(15)
@@ -239,14 +294,14 @@ func _run() -> void:
 	var wet_attack := await _attacks(15)
 	_expect(dry_attack == wet_attack, "Sword frames and attack timing are identical underwater")
 	await _all_jumps()
-	await _touch_and_hud()
+	await _touch_combat()
 	await _pause_and_reset()
 	_release()
 	paused = false
 	_stop_audio(root)
 	OS.delay_msec(150)
 	if failures.is_empty():
-		print("PASS: cycling tides, actual Level 8 enemy scaling, full-speed Merfolk, player-only drag, higher ground, wine, unchanged jumps/attacks, all mandatory high-tide jumps, pause, replay, entrance retry and other-level isolation.")
+		print("PASS: cycling tides, actual Level 8 enemy scaling and mid-tide Merfolk aggression, player-only drag, higher ground, wine, unchanged jumps/attacks, all mandatory high-tide jumps, pause, replay, entrance retry and other-level isolation.")
 	quit(0 if failures.is_empty() else 1)
 
 

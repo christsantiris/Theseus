@@ -16,8 +16,9 @@ style and side view established by Theseus and the rebuilt scenery.
 
 The causeways repeatedly flood and drain. Theseus keeps his existing jump,
 duck, sword timing, gravity, and five health bars, but water reduces horizontal
-movement and walk-animation cadence by up to 30%. Merfolk keep their full
-Level 8-scaled movement and attack speeds. Water causes no damage; there is
+movement and walk-animation cadence by up to 30%. Above half tide, all Merfolk
+pursue faster and charge with a Spartoi-style lunge. Their normal attacks return
+at half tide or lower. Water causes no damage. There is
 no oxygen timer, swimming input, buoyancy, or current. The two recessed canal
 beds are still harmless and escapable in either direction.
 
@@ -35,7 +36,8 @@ frames, and attack duration stay unchanged. Wine's 35% speed bonus still applies
 once on top of the water multiplier.
 
 Higher ground gives partial relief during high tide. Players can press through
-with slower retreats, reposition toward a higher landing, or wait for drainage.
+with slower retreats, reposition toward a higher landing, or wait for the
+water to drop to half tide before engaging.
 Every required climb and both canal jumps remain possible even at maximum
 flood. Pause freezes the tide; Replay, title Load, and death/reload begin a new
 low tide at the level entrance. Water drag cannot persist into other
@@ -132,7 +134,7 @@ elite bonus once, for three. Every attack deals one health. Ordinary body
 collisions, including landing on a Merfolk, retain the existing one-health
 trade for both characters. These are not safe-bounce enemies.
 
-| Role | Count | Score each | Read and counter |
+| Role | Count | Score each | Attack at half tide or lower |
 | --- | ---: | ---: | --- |
 | Merfolk Trident Guard | 10 | 125 | Raises a held trident, then makes one stationary high thrust. Duck underneath or back away; stand and counter during recovery. |
 | Merfolk Reefblade | 5 | 150 | Lowers a short bronze blade and coils its tail before a short, committed ground lunge. Jump over the weapon or retreat, then counter. Ducking does not avoid this low attack. |
@@ -148,13 +150,22 @@ existing difficulty curve applies once. At Level 8 it currently scales windup
 by approximately 0.766, recovery by 0.784, cooldown by 0.719, and movement speed
 by 1.091. The existing minimum timing floors remain in effect.
 
-| Behavior | Authored value | Approximate Level 8 value |
+| Behavior | Half tide or lower (Level 8) | Above half tide (Level 8) |
 | --- | --- | --- |
-| Trident windup / active / recovery / cooldown | 0.70 / 0.18 / 1.10 / 1.25 seconds | 0.54 / 0.18 / 0.86 / 0.90 seconds |
-| Trident pursuit speed | 26 units/second | 28.4 units/second |
-| Reefblade windup / active / recovery / cooldown | 0.65 / 0.18 / 1.05 / 1.25 seconds | 0.50 / 0.18 / 0.82 / 0.90 seconds |
-| Reefblade pursuit speed | 30 units/second | 32.7 units/second |
-| Reefblade attack travel | 18 units over 0.18 seconds | Same committed travel |
+| Trident windup / active / recovery / cooldown | 0.54 / 0.18 / 0.86 / 0.90 seconds | 0.34 / 0.22 / 0.67 / 0.35 seconds |
+| Trident pursuit speed | 28.4 units/second | 56.7 units/second |
+| Reefblade windup / active / recovery / cooldown | 0.50 / 0.18 / 0.82 / 0.90 seconds | 0.34 / 0.22 / 0.67 / 0.35 seconds |
+| Reefblade pursuit speed | 32.7 units/second | 65.5 units/second |
+| Attack travel | Tridents stay planted. Reefblades travel 18 units. | All Merfolk lunge about 26 units at 120 units/second. |
+
+Above half tide, between seconds 8 and 22 of the 26-second cycle, both roles
+and the captain spot Theseus up to 128 units away, up from 96. They can start
+their charge within 64 units. Like the Spartoi, they lock direction during the
+windup and strike at body height. Jump over the charge or back away. Ducking
+won't clear it. An attack already winding up keeps its timing and direction
+as the tide changes. The next attack follows the new tide level.
+
+At half tide or lower, trident guards and the captain use their high thrust.
 
 A trident thrust must actually clear the duck pose. Theseus's current standing
 and crouching bodies are 44 and 36 units high. The high strike band is
@@ -164,9 +175,9 @@ retarget downward onto a crouching player. The visible trident and Theseus's
 painted ducked head must also clear at preview, 540p, 720p, and desktop sizes.
 Theseus's body shapes are unchanged. A straight jump cannot reliably clear
 this high band; duck or retreat from a trident. Crouching currently prevents sword attacks, so the counter
-comes after releasing Duck during the long recovery.
+comes after releasing Duck during recovery.
 
-Reefblades are smaller than trident guards and use a 36-unit body. Their attacks occupy a low band that overlaps both standing and crouched
+Reefblades are smaller than trident guards and use a 36-unit body. Their normal attack occupies a low band that overlaps both standing and crouched
 Theseus. Their ground travel stays fixed after windup. Jumping must clear the
 weapon and body; landing on the fighter still counts as a collision. Windup
 and attack direction lock together, and each committed attack can damage the
@@ -273,12 +284,12 @@ Duck, the blade telegraph gives enough time to jump, and the two-flask pacing
 feels fair. Keep Intel Simulator software-rendering results separate from
 physical-phone performance.
 
-The tide regression checks the actual spawned enemies' Level 8 tuning, full
-Merfolk speeds across all phases, continuous fill/drain, dry and wet player
+The tide regression checks the actual spawned enemies' Level 8 tuning, the
+half-tide thresholds, pursuit and lunge timing, and dry and wet player
 travel, higher-ground relief, wine composition, identical jump height and sword
 frames, all eighteen climbs and both canal jumps at maximum flood, pause,
 entrance retry, replay, and other-level isolation. Touch checks cover a
-jump-to-sword thumb transition and indicator safe areas. The rendered profile
+jump-to-sword thumb transition at high tide. The rendered profile
 check also compares underwater movement and sword histories at native, preview,
 540p, and 720p settings.
 
