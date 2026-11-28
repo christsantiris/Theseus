@@ -67,12 +67,18 @@ func _run() -> void:
 					var bounds := Rect2(button.position - Vector2.ONE * button.shape.radius, Vector2.ONE * button.shape.radius * 2.0)
 					_expect(not clock.intersects(bounds), "Countdown clears touch button " + action)
 			controls._on_viewport_changed()
+		level.player.hurt(2)
+		_expect(level.player.health == 3 and state.elapsed_seconds == 3.25
+			and level.hud._level_time.text == "Time 1:57", "One damaging hit immediately removes two seconds")
+		level.player.hurt(1)
+		_expect(level.player.health == 3 and state.elapsed_seconds == 3.25, "An immune hit does not cost time")
+		_expect(level.player.heal(2) and state.elapsed_seconds == 3.25, "Healing does not change the clock")
 		level._on_gate_entry_started(level.player)
 		level._process(60.0)
-		_expect(state.elapsed_seconds == 1.25, "Temple entry freezes the clock")
+		_expect(state.elapsed_seconds == 3.25, "Temple entry freezes the clock")
 		level._on_gate_entered()
 		level._process(60.0)
-		_expect(state.elapsed_seconds == 1.25 and "Time 0:01" in level.details.text, "Completion preserves the elapsed result")
+		_expect(state.elapsed_seconds == 3.25 and "Time 0:03" in level.details.text, "Completion preserves the elapsed result")
 		level._on_replay_pressed()
 		await scene_changed
 		level = current_scene
@@ -85,9 +91,14 @@ func _run() -> void:
 		state.elapsed_seconds = level.layout.TIME_LIMIT - 0.25
 		level._process(0.0)
 		_expect(level.player.health == 5 and level.hud._level_time.text == "Time 0:01", "A fraction of a second still displays one and keeps the player alive")
-		level.player._hurt_lock = 10.0
-		level._process(1.0)
-		_expect(level.player.health == 0 and state.elapsed_seconds == level.layout.TIME_LIMIT, "Timeout kills even during damage immunity and clamps time")
+		if number == 1:
+			level.player._hurt_lock = 10.0
+			level._process(1.0)
+		else:
+			# Cover both a normally survivable hit and a hit that also uses up the last health.
+			level.player.hurt(5 if number == 9 else 1)
+		_expect(level.player.health == 0 and state.elapsed_seconds == level.layout.TIME_LIMIT,
+			"Clock expiry from elapsed time or damage kills immediately and clamps time")
 		_expect(level.hud._level_time.text == "Time 0:00" and level.hud._message.text == "Time up!", "Timeout remains visible at zero")
 		level._process(1.0)
 		_expect(state.elapsed_seconds == level.layout.TIME_LIMIT, "Death freezes the timer")
@@ -105,7 +116,7 @@ func _run() -> void:
 	_stop_audio(root)
 	restore_scores.call()
 	OS.delay_msec(150)
-	print("PASS: all nine countdowns, pause, completion, timeout/Hades, score and entrance retries, and mobile safe areas." if failures.is_empty() else str(failures))
+	print("PASS: all nine countdowns, damage penalties, pause, completion, timeout/Hades, score and entrance retries, and mobile safe areas." if failures.is_empty() else str(failures))
 	quit(0 if failures.is_empty() else 1)
 
 

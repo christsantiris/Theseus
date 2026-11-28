@@ -3,7 +3,8 @@
 A 5,760×352-world-unit route along Bronze Age Troy’s defensive walls. The
 two-minute countdown, combat, keyboard/mouse controls, simultaneous mobile
 touch inputs, entrance retries, completion ads and results use the shared game
-systems. Every climb works with normal jumps and base movement speed.
+systems. Each hit that costs health takes two seconds off the clock. Every climb
+works with normal jumps and base movement speed.
 
 ![Troy’s gate court](level_4_preview.png)
 

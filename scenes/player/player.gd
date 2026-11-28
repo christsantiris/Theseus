@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 signal health_changed(current: int, maximum: int)
+signal damaged
 signal speed_boost_changed(seconds_remaining: int)
 
 const Art := preload("res://scenes/player/theseus_art.gd")
@@ -181,14 +182,15 @@ func grant_speed_boost(seconds: float = 6.0) -> bool:
 
 
 func hurt(amount: int) -> void:
-	if health <= 0 or _hurt_lock > 0.0:
+	if amount <= 0 or health <= 0 or _hurt_lock > 0.0:
 		return
-	health -= amount
+	health = maxi(0, health - amount)
 	_hurt_lock = HURT_LOCK
 	velocity.y = minf(velocity.y, -90.0)
 	health_changed.emit(health, MAX_HEALTH)
-	if health <= 0:
+	if health == 0:
 		_die()
+	damaged.emit()
 
 
 func _die() -> void:

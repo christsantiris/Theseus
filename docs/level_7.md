@@ -45,9 +45,10 @@ The gorge offers **Continue to Level 7**. Finishing Egypt shows a ready ad befor
 results on mobile, then **Continue to Level 8** enters [Atlantis](level_8.md).
 The [Minotaur finale](level_9.md) is Level 9.
 
-Each attempt starts with full health and a 2:00 countdown. Pause, app
-interruptions, temple entry, the ad and results freeze the clock. Death or time
-expiry opens Hades; Retry Level restores the Egyptian entrance, enemies,
+Each attempt starts with full health and a 2:00 countdown. Each hit that costs health
+takes two seconds off the clock. Pause, app interruptions, temple entry, the ad
+and results freeze the clock. Death or time expiry opens Hades. Retry Level
+restores the Egyptian entrance, enemies,
 flasks and score carried from earlier levels. Replay and the title's Load also restart the attempt. There are no checkpoints.
 
 Desktop keyboard/mouse controls and simultaneous mobile touch controls use the

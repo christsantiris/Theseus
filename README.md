@@ -49,6 +49,7 @@ Each level is 5,760 world units long, with six areas and three additional
 enemies along its extended approach. Soundtracks continue looping throughout.
 
 Every attempt starts at the level entrance with full health and a **2:00 countdown**.
+Each hit that costs health also takes two seconds off the clock.
 The timer turns red for the final 30 seconds. It freezes during pause, app
 interruptions, temple entry, and completion. Running out of time opens Hades,
 just like a fatal hit. **Retry Level** there restarts the entire level, including

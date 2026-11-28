@@ -81,6 +81,7 @@ landing. No new controls or additional enemy variants are added.
 Four health flasks restore two health each.
 
 Every attempt starts at the level entrance with full health and a **2:00 countdown**.
+Each hit that costs health also takes two seconds off the clock.
 The timer turns red for the final 30 seconds. It freezes during pause, app
 interruptions, temple entry, and completion. Running out of time opens Hades,
 just like a fatal hit. **Retry Level** there restarts the entire level, including

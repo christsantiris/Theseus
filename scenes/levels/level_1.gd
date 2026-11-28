@@ -3,6 +3,7 @@ extends Node2D
 const Layout := preload("res://scenes/levels/level_1_layout.gd")
 const LEVEL_WIDTH := Layout.WIDTH
 const LEVEL_HEIGHT := Layout.HEIGHT
+const DAMAGE_TIME_PENALTY := 2.0
 const ENEMY_SCENES := {
 	"minotaur": "res://scenes/enemies/minotaur.tscn",
 	"merfolk": "res://scenes/enemies/merfolk_trident.tscn",
@@ -82,6 +83,7 @@ func _ready() -> void:
 	camera.force_update_scroll()
 	_style_pause_screen()
 	player.health_changed.connect(_on_health_changed)
+	player.damaged.connect(_on_player_damaged)
 	player.speed_boost_changed.connect(hud.set_speed_boost)
 	_on_health_changed(player.health, player.MAX_HEALTH)
 	hud.set_score(_score)
@@ -172,14 +174,7 @@ func _process(delta: float) -> void:
 			_death_notice_shown = true
 			hud.show_message("Fallen.", 1.0, 4)
 		return
-	LevelRun.elapsed_seconds = minf(layout.TIME_LIMIT, LevelRun.elapsed_seconds + delta)
-	var remaining: float = layout.TIME_LIMIT - LevelRun.elapsed_seconds
-	hud.set_level_time(remaining)
-	if remaining <= 0.0:
-		_death_notice_shown = true
-		hud.show_message("Time up!", 1.0, 4)
-		player._die()
-		hud.set_health(0, player.MAX_HEALTH)
+	if not _advance_clock(delta):
 		return
 	_update_section()
 	for index in layout.TIPS.size():
@@ -246,6 +241,25 @@ func _on_title_pressed() -> void:
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	hud.set_health(current, maximum)
+
+
+func _on_player_damaged() -> void:
+	if not get_tree().paused and not _entering_temple and not _complete:
+		_advance_clock(DAMAGE_TIME_PENALTY)
+
+
+func _advance_clock(seconds: float) -> bool:
+	LevelRun.elapsed_seconds = minf(layout.TIME_LIMIT, LevelRun.elapsed_seconds + seconds)
+	var remaining: float = layout.TIME_LIMIT - LevelRun.elapsed_seconds
+	hud.set_level_time(remaining)
+	if remaining > 0.0:
+		return true
+	_death_notice_shown = true
+	hud.show_message("Time up!", 1.0, 4)
+	if player.health > 0:
+		player._die()
+		hud.set_health(0, player.MAX_HEALTH)
+	return false
 
 
 func _on_enemy_defeated(points: int, enemy_id: String) -> void:
