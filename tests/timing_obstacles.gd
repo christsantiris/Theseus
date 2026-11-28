@@ -486,17 +486,39 @@ func _check_atlantis_jets(level: Node, obstacle: Node2D, player: CharacterBody2D
 	_expect(level.layout.surface_at(origin.x - 12) == origin.y
 		and level.layout.surface_at(origin.x + obstacle.width + 12) == origin.y,
 		label + " leaves a flat approach and exit")
-	obstacle.elapsed = obstacle.durations.x + obstacle.durations.y / 2
-	_expect(obstacle._warning() and not obstacle._danger_rect().has_area(), label + " warns before becoming dangerous")
+	var from_right := label == "OuterRingJets"
+	var edge: float = obstacle.width if from_right else 0.0
+	var side := 1.0 if from_right else -1.0
+	var outside_x: float = origin.x + edge + side * (obstacle.JET_APPROACH + 8.0)
+	_place(player, Vector2(outside_x, level.layout.surface_at(outside_x)))
+	await _frames(4)
+	_expect(obstacle.elapsed == 0.0, label + " waits outside approach range")
+	var approach_x: float = origin.x + edge + side * (obstacle.JET_APPROACH - 1.0)
+	_place(player, Vector2(approach_x, level.layout.surface_at(approach_x)))
+	await _frames(4)
+	_expect(obstacle._warning() and not obstacle._danger_rect().has_area(), label + " warns on approach")
+	_expect(obstacle.JET_APPROACH > obstacle.durations.y * player.SPEED * player.SPEED_BOOST_MULTIPLIER,
+		label + " starts warning early enough to fire before a wine-boosted sprint reaches the bank")
 	paused = true
 	var before: float = obstacle.elapsed
 	await _frames(4)
 	_expect(obstacle.elapsed == before, label + " pauses with gameplay")
 	paused = false
-	obstacle.elapsed = obstacle.durations.x + obstacle.durations.y
+	await _frames(ceili(obstacle.durations.y * 60.0))
+	_expect(obstacle._danger_rect().has_area() and player.health == player.MAX_HEALTH,
+		label + " fires before Theseus enters the bank")
+	var burst: float = 3.25 if label == "SanctuaryJets" else 3.0
+	var fire: float = obstacle.durations.x + obstacle.durations.y
+	_expect(is_equal_approx(obstacle.durations.z, burst), label + " bursts for two additional seconds")
+	obstacle.elapsed = fire + burst - 0.15
 	_place(player, origin + Vector2(obstacle.width / 2, 0))
 	await _frames(4)
-	_expect(player.health == player.MAX_HEALTH - 1, label + " damages Theseus during a burst")
+	_expect(player.health == player.MAX_HEALTH - 1, label + " still damages Theseus near the end of the longer burst")
+	await _frames(12)
+	_expect(not obstacle._danger_rect().has_area(), label + " returns to quiet after the longer burst")
+	var high_tide_crossing: float = (obstacle.width + 19.0) / (player.SPEED * level.tide.WADING_SPEED)
+	_expect(fire > high_tide_crossing and fire < high_tide_crossing + 0.5,
+		label + " allows only a brief margin for a high-tide crossing")
 	level.tide.elapsed = 12.0
 	obstacle.elapsed = 0.0
 	_place(player, origin + Vector2(-12, 0))

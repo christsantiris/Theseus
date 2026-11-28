@@ -71,13 +71,14 @@ const FLASKS := [
 const EXIT := Vector2(5712, FLOOR_Y)
 const GATE_GUARD := "MerfolkGateCaptain"
 const TimingObstacle := preload("res://scenes/objects/timing_obstacle.gd")
+# Quiet and warning together give just over one high-tide crossing.
 const JET_BANKS := [
 	{"name": "AgoraJets", "kind": TimingObstacle.Kind.JETS,
-		"position": Vector2(2052, 280), "width": 80.0, "durations": Vector3(3.2, 0.9, 1)},
+		"position": Vector2(2052, 280), "width": 80.0, "durations": Vector3(1, 0.9, 3)},
 	{"name": "OuterRingJets", "kind": TimingObstacle.Kind.JETS,
-		"position": Vector2(4020, 280), "width": 80.0, "durations": Vector3(4, 1, 1)},
+		"position": Vector2(4020, 280), "width": 80.0, "durations": Vector3(0.9, 1, 3)},
 	{"name": "SanctuaryJets", "kind": TimingObstacle.Kind.JETS,
-		"position": Vector2(5064, 280), "width": 88.0, "durations": Vector3(3.5, 1, 1.25)},
+		"position": Vector2(5064, 280), "width": 88.0, "durations": Vector3(1.05, 1, 3.25)},
 ]
 
 const TIPS := [

@@ -145,7 +145,8 @@ A repeating tide floods and drains the causeways. Water slows Theseus by up to
 30%. Above half tide, all Merfolk pursue at double speed and charge with a
 Spartoi-style lunge. Jump over the charge or back away. Higher
 platforms reduce the drag. Three banks of water jets interrupt the causeways.
-Watch for bubbles and cross after the burst. Watch the waterline to read the tide.
+The jets start bubbling on approach. Cross as soon as the burst ends. Watch the
+waterline to read the tide.
 The shallow canals remain safe to fall into and can be climbed out of with Jump.
 
 One continuous landscape and grounded wave-carved walls, bronze Poseidon

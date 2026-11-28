@@ -52,13 +52,17 @@ jumps in the combat regression.
 
 ## Water jets
 
-Three banks of water jets interrupt the causeways. Bubbles warn of each burst. Wait for the jets to die down, then cross during the quiet phase. Each bank leaves enough time to cross at high tide.
+Three banks of water jets interrupt the causeways. Each bank starts bubbling
+when Theseus comes within 144 world units from either side and fires before
+he reaches it. After the first burst, the jets leave a
+1.9–2.05-second safe window, including the bubbling warning. Start crossing
+as soon as the jets die down. This leaves just enough time at high tide.
 
 | Jet bank | World X | Quiet / warning / burst (seconds) |
 | --- | --- | --- |
-| Sunken Agora | 2052–2132 | 3.2 / 0.9 / 1 |
-| Outer Ring Causeway | 4020–4100 | 4 / 1 / 1 |
-| Poseidon’s Sanctuary | 5064–5152 | 3.5 / 1 / 1.25 |
+| Sunken Agora | 2052–2132 | 1 / 0.9 / 3 |
+| Outer Ring Causeway | 4020–4100 | 0.9 / 1 / 3 |
+| Poseidon’s Sanctuary | 5064–5152 | 1.05 / 1 / 3.25 |
 
 ## Route
 
@@ -273,7 +277,7 @@ controls. It independently inspects the imported painted tail contacts.
 
 The integration check covers Level 7→8, the entrance, title Load,
 death/reload, supported enemy and flask placements, level score rollback, the captain-locked gate, entry, completion, replay, and New Game.
-With combat isolated and the tide cycling, the full course takes about 74.7
+With combat isolated and the tide cycling, the full course takes about 80.8
 simulated seconds and 20 jumps. Both canals are harmless and escapable in either direction; pause
 freezes their water animation. The scenery check sweeps the camera route and
 extremes, checks every terrace and canal cut, and leaves openings unobscured.

@@ -18,6 +18,8 @@ const LABYRINTH_PIVOT_Y := -104.0
 const GATE_HEIGHT := 72.0
 const GATE_TRAVEL := 0.45
 const GATE_APPROACH := 48.0
+# Leave enough warning time even at the player's wine-boosted running speed.
+const JET_APPROACH := 144.0
 const ROCK_APPROACH := 136.0
 const ROCK_INTERVAL := 1.0
 const ROCK_FALL_SECONDS := 0.88
@@ -38,6 +40,7 @@ var _player_shape: CollisionShape2D
 var _hit_this_cycle := false
 var _bridge_from_right := false
 var _rockfall_started := false
+var _jets_started := false
 var _gate_started := false
 
 
@@ -76,6 +79,12 @@ func _physics_process(delta: float) -> void:
 		if player_x < -ROCK_APPROACH or player_x > width + ROCK_APPROACH:
 			return
 		_rockfall_started = true
+		elapsed = durations.x
+	if kind == Kind.JETS and not _jets_started:
+		var player_x := player.global_position.x - global_position.x
+		if player_x < -JET_APPROACH or player_x > width + JET_APPROACH:
+			return
+		_jets_started = true
 		elapsed = durations.x
 	if kind == Kind.STONE_GATE and not _gate_started:
 		var player_x := player.global_position.x - global_position.x
