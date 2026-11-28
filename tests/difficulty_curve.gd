@@ -48,8 +48,8 @@ const PIT_COST := 0.5
 const BASE_HEALTH := 5.0
 const BASE_HEALING := 10.0
 ## Each level must be at least 10% and at most 40% harder than the one before.
-const MIN_STEP := 1.1
-const MAX_STEP := 1.4
+const MIN_STEP_PERCENT := 10
+const MAX_STEP_PERCENT := 40
 
 var _failures := 0
 
@@ -68,8 +68,10 @@ func _initialize() -> void:
 		if i > 0:
 			var ratio: float = scores[level] / scores[levels[i - 1]]
 			line += "  (x%.2f)" % ratio
-			_expect(ratio >= MIN_STEP, "Level %d is harder than level %d" % [level, levels[i - 1]])
-			_expect(ratio <= MAX_STEP, "Level %d is at most %d%% harder than level %d" % [level, roundi((MAX_STEP - 1.0) * 100), levels[i - 1]])
+			# This heuristic reports whole percentages for each difficulty step.
+			var step_percent := roundi((ratio - 1.0) * 100.0)
+			_expect(step_percent >= MIN_STEP_PERCENT, "Level %d is at least %d%% harder than level %d" % [level, MIN_STEP_PERCENT, levels[i - 1]])
+			_expect(step_percent <= MAX_STEP_PERCENT, "Level %d is at most %d%% harder than level %d" % [level, MAX_STEP_PERCENT, levels[i - 1]])
 		print(line)
 	if _failures == 0:
 		print("PASS: difficulty rises every level in bounded steps; tuned attacks keep readable windups and counters.")

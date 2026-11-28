@@ -87,7 +87,7 @@ func _build_picker(error: String) -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(heading)
 
-	# Nine levels fit the short landscape viewport in three columns.
+	# Three columns fit the campaign in the short landscape viewport.
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 6)

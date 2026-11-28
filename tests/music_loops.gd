@@ -15,8 +15,10 @@ func _expect(value: bool, message: String) -> void:
 
 func _run() -> void:
 	var music: Node = root.get_node("GameMusic")
-	for number in range(1, 10):
+	for number in range(1, 11):
 		var definition: Dictionary = music.LEVEL_TRACKS.get(number, {"path": music.STREAM.resource_path, "start": 0.0})
+		if number == 9:
+			_expect(definition.path == "res://assets/audio/music/March_on_Olympos.mp3", "Knossos uses March on Olympos")
 		music._play_track(definition.path, definition.start)
 		var stream: AudioStreamMP3 = music._music.stream
 		var offset: float = {3: 20.5, 6: 21.0, 7: 62.0}.get(number, 0.0)
@@ -31,5 +33,5 @@ func _run() -> void:
 		playback.stop()
 	music._music.stop()
 	music._music.stream = null
-	print("PASS: all nine level soundtracks decode across file endings and continue looping at their selected offsets." if failures.is_empty() else str(failures))
+	print("PASS: all ten level soundtracks decode across file endings and continue looping at their selected offsets." if failures.is_empty() else str(failures))
 	quit(0 if failures.is_empty() else 1)

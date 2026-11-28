@@ -61,7 +61,7 @@ func _run() -> void:
 	for tick in 3:
 		await process_frame
 	var buttons: Array[Node] = current_scene.find_children("*", "Button", true, false)
-	_expect(buttons.size() == 9, "The picker offers all nine levels")
+	_expect(buttons.size() == 10, "The picker offers all ten levels")
 	var safe: Rect2 = root.get_node("MobileControls")._safe_rect() if root.get_node("MobileControls").enabled else root.get_visible_rect()
 	for button: Button in buttons:
 		_expect(safe.encloses(button.get_global_rect()), "The nine-level picker fits desktop and mobile landscape safe areas")

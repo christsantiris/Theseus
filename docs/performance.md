@@ -2,7 +2,7 @@
 
 ## Continuous scenery
 
-All eight levels now load one continuous distant landscape plus complete
+All ten levels load one continuous distant landscape plus complete
 transparent landmarks. Landmarks stay fixed to authored ground; the distant
 painting scrolls with the camera. Each source landscape is 2,172×724 pixels.
 No runtime seam searches, GPU readbacks, blend shaders, overlap atlases, masks,
@@ -279,7 +279,7 @@ sustained GPU performance.
 
 ## Final labyrinth lighting
 
-[Level 9](level_9.md) adds one continuous GPU-compressed interior painting, a
+[Level 10](level_10.md) uses one continuous GPU-compressed interior painting, a
 lossless eight-pose Minotaur atlas, and a lossless four-frame torch atlas. Nearby
 torches share one 128×128 radial light texture and disable shadows; distant
 torches hide their lights. Cool ambient modulation affects the world, leaving
@@ -288,8 +288,8 @@ quality settings apply. No runtime image readbacks or seam processing are used.
 
 ## Egyptian desert and campaign numbering
 
-[The Pyramid Road](level_7.md) is Level 7, Atlantis is Level 8, and the
-Minotaur labyrinth is Level 9. Egypt uses one 2,172×724 GPU-compressed desert
+[The Pyramid Road](level_7.md) is Level 7, Atlantis is Level 8, [Knossos](level_9.md) is Level 9,
+and the Minotaur Labyrinth is Level 10. Egypt uses one 2,172×724 GPU-compressed desert
 landscape, a lossless 1,024×1,536 obelisk and a lossless 1,536×1,024 pylon
 gateway. Six obelisks and four gateways share those textures and remain fixed
 to the authored sandstone landings; only the distant landscape uses parallax.
@@ -300,7 +300,7 @@ The historical Atlantis performance measurements above predate this insertion
 and used Level 6 enemy tuning. Atlantis now receives the shared Level 8 curve.
 No new native iOS/Android performance measurements are claimed for Egypt or
 the renumbered campaign. Campaign-wide renderer, grounding and countdown checks
-include all nine levels.
+include all ten levels.
 
 ## Longer level approaches
 

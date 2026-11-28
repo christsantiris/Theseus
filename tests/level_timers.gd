@@ -35,7 +35,7 @@ func _run() -> void:
 	state = root.get_node("LevelRun")
 	var controls := root.get_node("MobileControls")
 	var restore_scores := preload("res://tests/high_score_data.gd").isolate(root.get_node("HighScores"))
-	for number in range(1, 10):
+	for number in range(1, 11):
 		state.begin_level(number, 700)
 		change_scene_to_file(state.scene_path())
 		await scene_changed
@@ -96,7 +96,7 @@ func _run() -> void:
 			level._process(1.0)
 		else:
 			# Cover both a normally survivable hit and a hit that also uses up the last health.
-			level.player.hurt(5 if number == 9 else 1)
+			level.player.hurt(5 if number == 10 else 1)
 		_expect(level.player.health == 0 and state.elapsed_seconds == level.layout.TIME_LIMIT,
 			"Clock expiry from elapsed time or damage kills immediately and clamps time")
 		_expect(level.hud._level_time.text == "Time 0:00" and level.hud._message.text == "Time up!", "Timeout remains visible at zero")
@@ -116,7 +116,7 @@ func _run() -> void:
 	_stop_audio(root)
 	restore_scores.call()
 	OS.delay_msec(150)
-	print("PASS: all nine countdowns, damage penalties, pause, completion, timeout/Hades, score and entrance retries, and mobile safe areas." if failures.is_empty() else str(failures))
+	print("PASS: all ten countdowns, damage penalties, pause, completion, timeout/Hades, score and entrance retries, and mobile safe areas." if failures.is_empty() else str(failures))
 	quit(0 if failures.is_empty() else 1)
 
 

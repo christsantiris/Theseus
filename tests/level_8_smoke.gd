@@ -111,7 +111,7 @@ func _run() -> void:
 	await _canals(canal_level)
 	await _traverse()
 	level = current_scene
-	_expect(level.pause_heading.text == "Level 8 Complete" and level.next_button.visible and level.next_level == "res://scenes/levels/level_9.tscn", "Atlantis continues into the final labyrinth")
+	_expect(level.pause_heading.text == "Level 8 Complete" and level.next_button.visible and level.next_level == "res://scenes/levels/level_9.tscn", "Atlantis continues into Knossos")
 	level._on_replay_pressed()
 	await _frames()
 	_expect(current_scene.level_number == 8 and state.can_load(), "Replay retains the current level")

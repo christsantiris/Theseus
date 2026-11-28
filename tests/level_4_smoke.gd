@@ -53,7 +53,7 @@ func _run() -> void:
 	_expect(level.level_number == 4 and level.layout == Layout and level._score == 700, "The city enters Troy with the carried score")
 	_expect(not level.has_node("AtlantisTide") and level.player.movement_speed() == 90, "Troy uses the existing movement without water drag")
 	var picker: Node = load("res://scenes/debug/level_select.tscn").instantiate()
-	_expect(picker._level_numbers() == [1, 2, 3, 4, 5, 6, 7, 8, 9] and picker._validate(4).is_empty(), "The launcher discovers all nine levels")
+	_expect(picker._level_numbers() == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] and picker._validate(4).is_empty(), "The launcher discovers all ten levels")
 	picker.free()
 	_expect(root.get_node("GameMusic")._active_path == "res://assets/audio/music/IbnAl-Noor.mp3", "Troy selects its requested soundtrack")
 	_expect("Kevin MacLeod (incompetech.com)" in level.completion_text and "http://creativecommons.org/licenses/by/4.0/" in level.completion_text, "Troy includes the supplied soundtrack attribution")

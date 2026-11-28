@@ -43,7 +43,7 @@ Three flasks restore two health each, at (1216, 248), (2896, 216), and
 
 The gorge offers **Continue to Level 7**. Finishing Egypt shows a ready ad before
 results on mobile, then **Continue to Level 8** enters [Atlantis](level_8.md).
-The [Minotaur finale](level_9.md) is Level 9.
+The [Minotaur finale](level_10.md) is Level 10.
 
 Each attempt starts with full health and a 2:00 countdown. Each hit that costs health
 takes two seconds off the clock. Pause, app interruptions, temple entry, the ad
@@ -85,7 +85,7 @@ placement and scaling, healing, Hades retry, title restart, replay, the complete
 route using normal jumps, countdown and the captain's gate. The scenery check
 covers camera overscan, texture limits, terrace collisions and the Egyptian exit.
 Campaign-wide rendering, painted-base grounding, countdown and ad tests include
-all nine levels where applicable. Native iOS/Android delivery and physical
+all ten levels where applicable. Native iOS/Android delivery and physical
 device performance still require device checks.
 
 ## Extended approach

@@ -230,7 +230,7 @@ Session progress is held in memory; high scores are saved separately on disk.
 The captain at (5632, 280) guards the exit at (5712, 280). Three sword hits
 defeat the captain. Theseus enters the doorway using the existing steps and
 fade sequence. Egypt (Level 7) offers **Continue to Level 8**. Atlantis completion offers
-**Continue to Level 9**, entering the final [labyrinth](level_9.md), alongside
+**Continue to Level 9**, entering [Knossos](level_9.md) before the final [Labyrinth](level_10.md), alongside
 Replay and Return to Title.
 
 ## Scenery and platform budgets
@@ -281,7 +281,7 @@ With combat isolated and the tide cycling, the full course takes about 80.8
 simulated seconds and 20 jumps. Both canals are harmless and escapable in either direction; pause
 freezes their water animation. The scenery check sweeps the camera route and
 extremes, checks every terrace and canal cut, and leaves openings unobscured.
-Shared scenery, texture, and mobile checks include all nine levels.
+Shared scenery, texture, and mobile checks include all ten levels.
 
 Human play testing should assess whether the first trident clearly teaches
 Duck, the blade telegraph gives enough time to jump, and the two-flask pacing

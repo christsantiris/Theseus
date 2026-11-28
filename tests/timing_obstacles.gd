@@ -57,16 +57,15 @@ func _place(player: CharacterBody2D, target: Vector2) -> void:
 
 func _run() -> void:
 	_controls = root.get_node("MobileControls")
-	for number in range(1, 10):
+	for number in range(1, 11):
 		var level := await _open_level(number)
 		var player: CharacterBody2D = level.player
 		if number == 2:
 			for crossing: Dictionary in level.layout.QUAY_CROSSINGS:
 				await _check_quay_slabs(level, player, crossing.name)
 			continue
-		if number == 3:
-			var kilns := level.find_children("*Kiln", "Node2D", false, false)
-			_expect(kilns.size() == 3, "Level 3 spawns three flame obstacles")
+		if number in [3, 9]:
+			_expect(level.layout.KILNS.size() == 3, "The Sacred City and Knossos each have three fire jet banks")
 			for definition: Dictionary in level.layout.KILNS:
 				await _check_kiln(level, level.get_node(definition.name), player)
 			continue
@@ -112,7 +111,7 @@ func _run() -> void:
 			6:
 				for pit: Dictionary in level.layout.PITS:
 					await _check_bridge(level.get_node(pit.bridge), player)
-			9:
+			10:
 				await _check_gate(obstacle, player)
 				for definition: Dictionary in level.layout.SPIKE_BALLS:
 					await _check_labyrinth_spike_ball(level, level.get_node(definition.name), player)
@@ -133,7 +132,7 @@ func _run() -> void:
 				if number == 7:
 					await _check_sunbeam(obstacle, player)
 	if _failures == 0:
-		print("PASS: nine timing obstacles, pause, damage, duck, bridge, gate, and high-tide crossing (%s)." % ("touch" if _controls.enabled else "desktop"))
+		print("PASS: ten levels of timing obstacles, pause, damage, duck, bridge, gate, and high-tide crossing (%s)." % ("touch" if _controls.enabled else "desktop"))
 	quit(int(_failures > 0))
 
 
@@ -363,7 +362,7 @@ func _check_labyrinth_spike_ball(level: Node, obstacle: Node2D, player: Characte
 	var origin := obstacle.global_position
 	var label := String(obstacle.name)
 	_expect(obstacle.kind == obstacle.Kind.WEIGHT and obstacle.variant == "labyrinth",
-		label + " uses the Level 9 labyrinth spike-ball variant")
+		label + " uses the Level 10 labyrinth spike-ball variant")
 	_expect(level.layout.surface_at(origin.x) == origin.y and level.layout.surface_at(origin.x + obstacle.width - 1) == origin.y,
 		label + " follows a flat section of the labyrinth")
 	paused = true

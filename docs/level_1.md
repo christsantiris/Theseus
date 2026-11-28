@@ -31,7 +31,7 @@ separate repeating stone terrain keeps its existing mipmaps.
 
 Detailed masonry, waystones, and the temple facade complete the scenery. Ground and platform collision,
 movement, pickups and temple entry retain their existing rules. The new grove adds three enemies and three terraces.
-All eight levels now use continuous landscapes with independent landmarks.
+All ten levels now use continuous landscapes with independent landmarks.
 
 Standing scenery uses measured painted bases from `scenery_grounding.gd`, with
 one world pixel of overlap at the ground. This closes transparent-padding gaps

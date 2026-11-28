@@ -53,7 +53,7 @@ func _run() -> void:
 	_expect(level.level_number == 7 and level.layout == Layout and level._score == 700, "The gorge enters Egypt with the carried score")
 	_expect(not level.has_node("AtlantisTide") and level.player.movement_speed() == 90, "Desert sand uses the existing movement without water drag")
 	var picker: Node = load("res://scenes/debug/level_select.tscn").instantiate()
-	_expect(picker._level_numbers() == [1, 2, 3, 4, 5, 6, 7, 8, 9] and picker._validate(7).is_empty(), "The launcher discovers all nine levels")
+	_expect(picker._level_numbers() == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] and picker._validate(7).is_empty(), "The launcher discovers all ten levels")
 	picker.free()
 	var counts := {"hoplite": 0, "peltast": 0, "raider": 0, "spartoi": 0}
 	for definition: Dictionary in Layout.ENEMIES:

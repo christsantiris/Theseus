@@ -36,7 +36,7 @@ Textured limestone covers all thirty-seven ledges. Stone caps, carved
 waystones and the temple facade retain their existing art.
 `level_1_temple.gd` keeps its bronze bars synchronized with unlocking, including
 paused temple entry. The longer causeway adds seven collision pieces and three encounters; movement, bird flight heights and camera framing retain their existing rules.
-All eight levels use continuous landscapes with grounded landmarks.
+All ten levels use continuous landscapes with grounded landmarks.
 
 Standing scenery uses measured painted bases from `scenery_grounding.gd`, with
 one world pixel of overlap at the ground. This closes transparent-padding gaps

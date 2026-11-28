@@ -4,6 +4,7 @@ extends RefCounted
 # canvas padding is not a physical foot. Keep these anchors with their artwork;
 # tests inspect imported pixels independently when an image changes.
 const FOOTINGS := {
+	"res://assets/art/backgrounds/knossos/palace_portico.png": Vector2(849, 887),
 	"res://assets/art/backgrounds/troy/trojan_horse.png": Vector2(1164, 1199),
 	"res://assets/art/backgrounds/troy/bastion.png": Vector2(1157, 1199),
 	"res://assets/art/backgrounds/egypt/obelisk.png": Vector2(1527, 1536),
