@@ -69,7 +69,7 @@ Three collapsing crossings span spike pits between solid banks. Each has three l
 | Enemy | Count | Health / score | Behavior and defense |
 | --- | --- | --- | --- |
 | Stymphalian Bird | 8 | 1 / 75 | Flies horizontally at 48 pixels/second, roughly half Theseus's running speed. High lanes are 44 pixels above a landing: duck in place and let the bird pass, or jump and time a sword strike. Low lanes are 8 pixels above a landing: jump forward over the approaching bird, or time a standing sword strike. |
-| Telchine | 6 | 2 / 100 | Dog-headed sea daemon in Greek soldier armor. Keeps the trident in hand and jabs within 38 pixels. Its 0.35-second windup and 0.75-second attack cooldown are quicker than the Peltast’s 0.5 and 1.0 seconds, before level scaling. Jump or retreat from the jab, then counter during recovery. It never throws a weapon. |
+| Telchine | 6 | 2 / 100 | Dog-headed sea daemon in Greek soldier armor. Keeps the trident in hand and jabs within 40 pixels. Its base windup is 0.25 seconds and its base attack cooldown is 0.45 seconds. Jump or retreat from the jab, then counter during recovery. It never throws a weapon. |
 | Spartoi | 6 | 2 / 100 | Exposed skull, ribs, and bone limbs under Greek helmet and armor. Uses Raider's committed sword lunge, tuned for this level: a 0.5-second windup, 0.22-second lunge, and 0.92-second recovery. Bait the lunge and counter. |
 
 The eight birds comprise four high and four low lanes. The added low bird

@@ -58,8 +58,8 @@ func _input_action(action: String, pressed: bool, finger := 0) -> void:
 		Input.action_release(action)
 
 
-func _until(state_name: String) -> bool:
-	for frame in 100:
+func _until(state_name: String, timeout_frames := 100) -> bool:
+	for frame in timeout_frames:
 		await physics_frame
 		if enemy._state == state_name:
 			return true
@@ -156,9 +156,9 @@ func _run() -> void:
 	enemy._hurt_overlaps()
 	_expect(player.health == 3, "A later distinct pass can deal damage again")
 	player.set_physics_process(true)
-	await _reset("telchine", Vector2(232, 280))
+	await _reset("telchine", Vector2(239, 280))
 	_expect(enemy.hp == 2 and enemy.sprite.sprite_frames.has_animation("jab"), "Dog-headed Telchine uses the soldier's melee animation set and two HP")
-	_expect(await _until("windup"), "Telchine telegraphs its close-range jab")
+	_expect(await _until("windup", 3), "Telchine starts its opening jab at 39 pixels without player input")
 	var planted: float = enemy.position.x
 	_expect(await _until("jab"), "Telchine performs a held-weapon jab")
 	_expect(await _until("recover"), "Telchine exposes a recovery window")
@@ -170,7 +170,7 @@ func _run() -> void:
 	for x in [164.0, 236.0]:
 		await _reset("telchine", Vector2(x, 280))
 		_expect(await _until("windup"), "Fast trident jab gives a readable cue")
-		await _frames(8)
+		await _frames(4)
 		_input_action("jump", true, 1)
 		_expect(await _until("jab"), "Telchine follows through with its held trident")
 		_expect(await _until("recover"), "Jumped trident jab still recovers")

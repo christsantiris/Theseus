@@ -1,13 +1,14 @@
 extends "res://scenes/enemies/peltast.gd"
 
 const DAEMON_ART := preload("res://assets/art/characters/telchine.png")
-const THRUST_WINDUP := 0.35
-const THRUST_COOLDOWN := 0.75
+const THRUST_RANGE := 40.0
+const THRUST_WINDUP := 0.25
+const THRUST_COOLDOWN := 0.45
 
 
 func _ready() -> void:
 	super()
-	_cooldown = 0.05
+	_cooldown = 0.0
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(24, 8)
 	javelin_strike.get_node("CollisionShape2D").shape = shape
@@ -18,7 +19,7 @@ func _uses_throw() -> bool:
 
 
 func _engage_range() -> float:
-	return JAB_RANGE
+	return THRUST_RANGE
 
 
 func _engage_height() -> float:

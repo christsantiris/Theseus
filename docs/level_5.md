@@ -88,7 +88,7 @@ horn reach, safe bounce, and wine drops are unchanged. Review them with
 | Cyclops Slinger | 4 | 3 / 200 | A slow, committed windup launches one boulder along a fixed arc. Jump the descending boulder or destroy it with a timed sword hit. Close during the long reload opening. Within 40 pixels and 20 pixels of the same foot height, it chooses a held-boulder slam for its next attack: 0.65-second windup, 0.2-second impact and 0.9-second recovery before level scaling. Jump or back away, then counter. Each slam costs at most one health; it never launches a boulder. |
 | Satyr | 4 | 2 / 125 | Varied hops use supported landing spots. Bait or jump the short horn charge, or land on its head to bounce safely and deal one damage. |
 | Raider | 4 | 2 / 100 | Bait the committed sword lunge, then counter during recovery. Keeps pursuing Theseus on safe ground. |
-| Telchine | 4 | 2 / 100 | Closes in and jabs with a held trident, using a 0.35-second windup and 0.75-second cooldown before level scaling. Jump or retreat, then counter during recovery. Never throws. |
+| Telchine | 4 | 2 / 100 | Closes in and jabs with a held trident, using a 0.25-second windup and 0.45-second cooldown before level scaling. Jump or retreat, then counter during recovery. Never throws. |
 
 A Cyclops locks its slam direction during the raised-stone warning. Moving
 behind it or retreating avoids the front-only impact. The windup and recovery

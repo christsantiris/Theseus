@@ -261,7 +261,7 @@ func _check_telchines(player: Target) -> void:
 		var windup_start := Engine.get_physics_frames()
 		_expect(await _until(telchine, "jab", 30), "Telchine uses its held-trident jab")
 		var windup_seconds := (Engine.get_physics_frames() - windup_start) / 60.0
-		_expect(windup_seconds >= 0.3 and windup_seconds < 0.5, "Trident windup is faster than before and stays readable")
+		_expect(windup_seconds >= 0.20 and windup_seconds <= 0.29, "Trident windup is faster than before and stays readable")
 		_expect(not telchine._ranged and telchine.javelin_strike.get_parent() == telchine,
 			"Trident and melee hitbox stay attached to Telchine")
 		_expect(await _until(telchine, "recover", 20), "The trident jab exposes a recovery window")
@@ -270,8 +270,8 @@ func _check_telchines(player: Target) -> void:
 		_expect(await _until(telchine, "patrol", 65), "Recovery ends normally")
 		var cooldown_start := Engine.get_physics_frames()
 		_expect(await _until(telchine, "windup", 55), "Telchine can repeat its jab sooner")
-		_expect((Engine.get_physics_frames() - cooldown_start) / 60.0 < 1.0,
-			"Trident repeat cooldown is shorter than the former one second")
+		_expect((Engine.get_physics_frames() - cooldown_start) / 60.0 <= 0.5,
+			"Trident begins its next windup within half a second of recovery")
 		_expect(get_nodes_in_group("thrown_weapons").is_empty(), "Repeated Telchine attacks never spawn projectiles")
 		telchine.free()
 
