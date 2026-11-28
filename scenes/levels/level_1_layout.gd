@@ -41,13 +41,13 @@ const PLATFORMS := [
 
 const ENEMIES := [
 	{"name": "Raider", "kind": "raider", "position": Vector2(168, 152), "patrol": Vector2(96, 208)},
-	{"name": "Peltast", "kind": "peltast", "position": Vector2(304, 120), "patrol": Vector2(268, 340)},
+	{"name": "Peltast", "kind": "peltast", "position": Vector2(328, 120), "patrol": Vector2(316, 344)},
 	{"name": "Hoplite", "kind": "hoplite", "position": Vector2(800, 152), "patrol": Vector2(704, 864)},
 	{"name": "PeltastColonnade", "kind": "peltast", "position": Vector2(1360, 104), "patrol": Vector2(1328, 1392)},
 	{"name": "RaiderColonnade", "kind": "raider", "position": Vector2(1536, 152), "patrol": Vector2(1456, 1616)},
 	{"name": "HopliteColonnade", "kind": "hoplite", "position": Vector2(1760, 152), "patrol": Vector2(1696, 1808)},
 	{"name": "RaiderOlives", "kind": "raider", "position": Vector2(2128, 152), "patrol": Vector2(2064, 2192)},
-	{"name": "PeltastOlives", "kind": "peltast", "position": Vector2(2400, 120), "patrol": Vector2(2368, 2464)},
+	{"name": "PeltastOlives", "kind": "peltast", "position": Vector2(2440, 120), "patrol": Vector2(2424, 2464)},
 	{"name": "RaiderTerraces", "kind": "raider", "position": Vector2(2704, 152), "patrol": Vector2(2624, 2800)},
 	{"name": "PeltastAqueductWest", "kind": "peltast", "position": Vector2(3136, 120), "patrol": Vector2(3088, 3184)},
 	{"name": "PeltastAqueductEast", "kind": "peltast", "position": Vector2(3408, 120), "patrol": Vector2(3360, 3456)},

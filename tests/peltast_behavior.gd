@@ -71,9 +71,9 @@ func _run() -> void:
 	player.collision_mask = 1
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(14, 36)
+	shape.size = Vector2(14, 44)
 	collision.shape = shape
-	collision.position.y = -18
+	collision.position.y = -22
 	player.add_child(collision)
 	root.add_child(player)
 	player.add_to_group("player")
@@ -156,13 +156,15 @@ func _run() -> void:
 	await _check_single_throw(player)
 	await _check_telchines(player)
 	await _check_javelins(player)
+	player.free()
+	await _check_playable_dodge()
 	for child in root.get_node("GameMusic").get_children():
 		if child is AudioStreamPlayer:
 			child.stop()
 			child.stream = null
 	OS.delay_msec(150)
 	if failures.is_empty():
-		print("PASS: Peltast dormancy, one throw per life across level tunings and both directions, melee-only pursuit after throwing, fast Telchine trident-only jabs, detailed javelin flight/hits/walls/lifetime, close jab, elevation, walls, windup, retreat/jump/side-step counters, recovery, single-hit damage, no automatic stomp kills, and score.")
+		print("PASS: Peltast dormancy, one throw per life across level tunings and both directions, melee-only pursuit after throwing, fast Telchine trident-only jabs, duckable javelin flight, terrain limits, hits, walls and lifetime, close jab, elevation, walls, windup, retreat/jump/side-step counters, recovery, single-hit damage, no automatic stomp kills, and score.")
 	else:
 		print("FAILURES: ", failures)
 	quit(0 if failures.is_empty() else 1)
@@ -280,7 +282,7 @@ func _check_javelins(player: Target) -> void:
 	var weapon_script := load("res://scenes/projectiles/thrown_weapon.gd")
 	for facing in [-1, 1]:
 		var weapon: CharacterBody2D = weapon_script.new()
-		weapon.position = Vector2(200, 126)
+		weapon.position = Vector2(200, 112)
 		root.add_child(weapon)
 		weapon.launch(facing, "javelin")
 		player.position = Vector2(200 + facing * 100, 152)
@@ -300,7 +302,7 @@ func _check_javelins(player: Target) -> void:
 			"A visible javelin still flies toward the target and deals one hit in either direction")
 	var wall := _solid(Rect2(240, 72, 8, 80))
 	var blocked: CharacterBody2D = weapon_script.new()
-	blocked.position = Vector2(200, 126)
+	blocked.position = Vector2(200, 112)
 	root.add_child(blocked)
 	blocked.launch(1, "javelin")
 	player.position = Vector2(300, 152)
@@ -309,9 +311,73 @@ func _check_javelins(player: Target) -> void:
 	_expect(player.hits == 0 and not is_instance_valid(blocked), "Javelin artwork does not change wall collisions")
 	wall.free()
 	var expired: CharacterBody2D = weapon_script.new()
-	expired.position = Vector2(200, 126)
+	expired.position = Vector2(200, 112)
 	root.add_child(expired)
 	expired.launch(1, "javelin")
 	player.position = Vector2(590, 152)
 	await _frames(90)
 	_expect(not is_instance_valid(expired) and player.hits == 0, "Flying javelins retain their limited lifetime")
+
+
+	var step := _solid(Rect2(276, 136, 64, 16))
+	var climbing_lane: CharacterBody2D = weapon_script.new()
+	climbing_lane.position = Vector2(200, 112)
+	root.add_child(climbing_lane)
+	climbing_lane.launch(1, "javelin")
+	player.position = Vector2(270, 136)
+	player.hits = 0
+	await _frames(60)
+	_expect(player.hits == 0 and not is_instance_valid(climbing_lane),
+		"A committed javelin stops before hitting a player straddling the edge of higher footing")
+	step.free()
+
+
+func _check_playable_dodge() -> void:
+	change_scene_to_file("res://scenes/levels/level_4.tscn")
+	await scene_changed
+	var level := current_scene
+	var peltast := level.get_node("PeltastHighWall")
+	var player: CharacterBody2D = level.player
+	var controls := root.get_node("MobileControls")
+	for enemy in get_nodes_in_group("enemies"):
+		if enemy != peltast:
+			enemy.process_mode = Node.PROCESS_MODE_DISABLED
+			enemy.collision_layer = 0
+			enemy.remove_from_group("enemies")
+	peltast.set_physics_process(false)
+	peltast.position = Vector2(3328, 152)
+	player.position = Vector2(3190, 168)
+	await _frames(4)
+	_expect(not peltast._can_engage(), "A Peltast cannot queue a throw from a different landing")
+	for facing in [-1, 1]:
+		peltast.position = Vector2(3328, 152)
+		peltast.velocity = Vector2.ZERO
+		peltast._enter("patrol")
+		peltast._cooldown = 0.0
+		peltast._javelin_thrown = false
+		peltast._has_focus = false
+		player.position = Vector2(3328 + facing * 120, 152)
+		player.velocity = Vector2.ZERO
+		peltast.set_physics_process(true)
+		_expect(await _until(peltast, "windup"), "A flat landing still triggers a ranged windup")
+		_duck_input(controls, true)
+		await _frames(4)
+		_expect(player._ducked, "The real crouch engages during the throw warning")
+		await _frames(115)
+		_expect(peltast._javelin_thrown and player.health == player.MAX_HEALTH,
+			"The thrown javelin clears a stationary crouch from either side")
+		_duck_input(controls, false)
+		peltast.set_physics_process(false)
+
+
+func _duck_input(controls: Node, pressed: bool) -> void:
+	if controls.enabled:
+		var event := InputEventScreenTouch.new()
+		event.position = controls.buttons.duck.position
+		event.pressed = pressed
+		root.push_input(event, true)
+		Input.flush_buffered_events()
+	elif pressed:
+		Input.action_press("duck")
+	else:
+		Input.action_release("duck")

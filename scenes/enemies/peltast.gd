@@ -5,7 +5,8 @@ const TEXTURE := preload("res://assets/art/characters/peltast.png")
 const WEAPON := preload("res://scenes/projectiles/thrown_weapon.gd")
 const AWARENESS_RANGE := 192.0
 const THROW_RANGE := 156.0
-const THROW_HEIGHT := 24.0
+const THROW_NOTICE_HEIGHT := 24.0
+const THROW_FOOT_TOLERANCE := 1.5
 const JAB_RANGE := 38.0
 const WINDUP_SECONDS := 0.5
 const JAB_SECONDS := 0.18
@@ -71,7 +72,7 @@ func _engage_range() -> float:
 
 
 func _engage_height() -> float:
-	return THROW_HEIGHT if _can_throw() else 12.0
+	return THROW_FOOT_TOLERANCE if _can_throw() else 12.0
 
 
 func _windup_seconds() -> float:
@@ -87,7 +88,7 @@ func _notice_range() -> float:
 
 
 func _notice_height() -> float:
-	return THROW_HEIGHT
+	return THROW_NOTICE_HEIGHT
 
 
 func _tick(delta: float) -> void:
@@ -105,8 +106,8 @@ func _tick(delta: float) -> void:
 		_play_locomotion("walk")
 		_cooldown = maxf(0.0, _cooldown - delta)
 		if _cooldown <= 0.0 and _can_engage():
-			_face_player(_engage_height())
 			_ranged = _can_throw() and not _player_close(JAB_RANGE, 12.0)
+			_face_player(_engage_height() if _ranged else 12.0)
 			_enter("windup")
 	elif _state == "windup":
 		velocity.x = 0.0
@@ -132,15 +133,21 @@ func _can_engage() -> bool:
 	var player := _player()
 	if player == null or player.get("health") == 0:
 		return false
-	var in_reach := _player_close(JAB_RANGE, 12.0) or _player_close(_engage_range(), _engage_height())
-	if not in_reach:
+	var close := _player_close(JAB_RANGE, 12.0)
+	if not close and not _player_close(_engage_range(), _engage_height()):
 		return false
-	var query := PhysicsRayQueryParameters2D.create(
-		global_position + Vector2(0, -26),
-		player.global_position + Vector2(0, -26),
-		1
-	)
-	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+	var space := get_world_2d().direct_space_state
+	if _can_throw() and not close:
+		var facing := 1 if player.global_position.x > global_position.x else -1
+		var origin := _throw_origin(facing)
+		var target := Vector2(player.global_position.x, origin.y)
+		var travel: float = WEAPON.flight_limit(space, origin, facing)
+		var sight := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -WEAPON.FLIGHT_HEIGHT), target, 1)
+		var reach: float = travel + WEAPON.TIP_REACH + WEAPON.PLAYER_HALF_WIDTH
+		return travel > 0.0 and absf(target.x - origin.x) < reach and space.intersect_ray(sight).is_empty()
+	var offset := Vector2(0, -26)
+	var query := PhysicsRayQueryParameters2D.create(global_position + offset, player.global_position + offset, 1)
+	return space.intersect_ray(query).is_empty()
 
 
 func _enter(next: String) -> void:
@@ -178,8 +185,12 @@ func _throw_weapon() -> void:
 	var weapon := CharacterBody2D.new()
 	weapon.set_script(WEAPON)
 	parent.add_child(weapon)
-	weapon.global_position = global_position + Vector2(direction * 22.0, -26.0)
+	weapon.global_position = _throw_origin(direction)
 	weapon.launch(direction, _weapon_name())
+
+
+func _throw_origin(facing: int) -> Vector2:
+	return global_position + Vector2(facing * WEAPON.RELEASE_OFFSET, -WEAPON.FLIGHT_HEIGHT)
 
 
 func _hurt_javelin_overlaps() -> void:

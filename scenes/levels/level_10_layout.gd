@@ -43,7 +43,7 @@ const ENEMIES := [
 	{"name": "HopliteFirstGallery", "kind": "hoplite", "position": Vector2(672, 248), "patrol": Vector2(600, 752)},
 	{"name": "PeltastLowerGallery", "kind": "peltast", "position": Vector2(976, 280), "patrol": Vector2(944, 1040)},
 	{"name": "RaiderUpperTurn", "kind": "raider", "position": Vector2(1424, 232), "patrol": Vector2(1352, 1496)},
-	{"name": "PeltastDescent", "kind": "peltast", "position": Vector2(1712, 264), "patrol": Vector2(1680, 1736)},
+	{"name": "PeltastDescent", "kind": "peltast", "position": Vector2(1732, 264), "patrol": Vector2(1720, 1744)},
 	{"name": "HopliteBullHall", "kind": "hoplite", "position": Vector2(2112, 280), "patrol": Vector2(2088, 2152)},
 	{"name": "RaiderHighHall", "kind": "raider", "position": Vector2(2600, 216), "patrol": Vector2(2544, 2696)},
 	{"name": "PeltastHighHall", "kind": "peltast", "position": Vector2(2704, 216), "patrol": Vector2(2664, 2712)},

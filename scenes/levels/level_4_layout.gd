@@ -48,7 +48,7 @@ const PLATFORMS := [
 ]
 const ENEMIES := [
 	{"name": "RaiderPlain", "kind": "raider", "position": Vector2(336, 280), "patrol": Vector2(256, 416)},
-	{"name": "PeltastOuterSteps", "kind": "peltast", "position": Vector2(704, 248), "patrol": Vector2(664, 736)},
+	{"name": "PeltastOuterSteps", "kind": "peltast", "position": Vector2(736, 248), "patrol": Vector2(720, 752)},
 	{"name": "HopliteOuterWall", "kind": "hoplite", "position": Vector2(960, 232), "patrol": Vector2(880, 1040)},
 	{"name": "RaiderWallDescent", "kind": "raider", "position": Vector2(1344, 264), "patrol": Vector2(1304, 1376)},
 	{"name": "PeltastGateSteps", "kind": "peltast", "position": Vector2(1728, 248), "patrol": Vector2(1688, 1760)},

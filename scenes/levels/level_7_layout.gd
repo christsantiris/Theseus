@@ -42,7 +42,7 @@ const PLATFORMS := [
 ]
 const ENEMIES := [
 	{"name": "RaiderDunes", "kind": "raider", "position": Vector2(352, 280), "patrol": Vector2(288, 448)},
-	{"name": "PeltastPyramidRoad", "kind": "peltast", "position": Vector2(800, 248), "patrol": Vector2(784, 864)},
+	{"name": "PeltastPyramidRoad", "kind": "peltast", "position": Vector2(864, 248), "patrol": Vector2(848, 880)},
 	{"name": "HoplitePyramidGuard", "kind": "hoplite", "position": Vector2(1008, 232), "patrol": Vector2(928, 1120)},
 	{"name": "SpartoiCauseway", "kind": "spartoi", "position": Vector2(1344, 264), "patrol": Vector2(1304, 1384)},
 	{"name": "RaiderBuriedCourt", "kind": "raider", "position": Vector2(1520, 280), "patrol": Vector2(1456, 1568)},

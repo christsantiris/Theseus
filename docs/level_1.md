@@ -74,18 +74,18 @@ Later terrain repeats and extends that pattern. Raiders occupy open ground;
 Peltasts occupy readable raised positions; Hoplites guard ground approaches.
 Raiders start their sword windup only against visible targets within 64 horizontal
 and 24 vertical pixels, and their lunges respect terrain and patrol bounds.
-Peltasts wait outside 192 horizontal pixels. Inside 156 horizontal and 24
-vertical pixels they can throw one javelin per life after a brief pause. After
-that throw, they close in and use only melee jabs; retreating or waiting does
-not replenish the throw. This rule applies to Peltasts in every level. The
-windup stays readable, and the throw can be jumped. Inside 38 horizontal and 12
-vertical pixels they jab with the javelin still in hand. Both attacks are
+Peltasts wait outside 192 horizontal pixels. Within 156 horizontal pixels and
+on a clear, level firing lane, they can throw one javelin per life. Duck during
+the windup to let it pass overhead. After throwing, they close in and use melee
+jabs. Inside 38 horizontal and 12 vertical pixels they jab with the javelin
+still in hand. Both attacks are
 stationary and leave a recovery window.
 
 Flying javelins use a detailed transparent wood-and-metal sprite that matches
 the Peltast artwork. The new illustration retains the projectile’s 168-unit
-speed, 1.4-second lifetime, flight height, leading-tip collision and one-health
-damage; it mirrors with the throw direction.
+speed, maximum 1.4-second lifetime, leading-tip collision and one-health damage.
+The shaft flies 40 pixels above the thrower's feet and stops before raised
+terrain can take away duck clearance.
 
 Duck remains available, but the route does not require crouch-walking. First-clear
 pacing is intended to be under the **3-minute limit** with combat and exploration;

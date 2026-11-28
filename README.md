@@ -43,8 +43,9 @@ All ten levels use continuous backgrounds with independent scenery objects and l
 
 Enemy windups, recovery windows, cooldowns, and pursuit speed scale with each level. Encounter layouts, counters, healing, and environmental mechanics also determine how difficult a level feels.
 
-Each Peltast can throw one javelin per life. After throwing it, that Peltast
-closes in and uses only melee jabs. This applies throughout the game.
+Each Peltast can throw one javelin per life along a clear landing. Duck during
+the windup to let the throw pass overhead. After throwing, the Peltast closes
+in and uses melee jabs.
 
 Each level is 5,760 world units long, with six areas and three additional
 enemies along its extended approach. Soundtracks continue looping throughout.
