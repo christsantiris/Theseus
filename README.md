@@ -223,7 +223,7 @@ Theseus runs, jumps, ducks, and fights. Grounded sword attacks alternate between
 | Downward thrust | Hold Duck + Sword while airborne |
 | Pause | Escape |
 
-On desktop, Controls on the title screen rebinds these keys for the next time you play. On mobile, it explains the touch controls.
+On desktop, Controls on the title screen rebinds these keys for the next time you play. On mobile, it explains the touch controls. **Sound On** / **Sound Off** on the title screen and the pause menu mutes music and effects together. That choice is saved on this device.
 
 The Bronze Bull is available in a separate review arena. Jump its committed charge, or use a downward thrust on its back to stagger it and ride it briefly. Its cool sheen marks the safe platform; amber warns that it is recovering. Run `godot --path . res://scenes/reviews/bronze_bull_review.tscn` to try it, or open that scene and press **F6**. The pose gallery pauses the fight.
 
@@ -247,6 +247,8 @@ destination, then press **Command-R**. Review the configured Apple Developer
 Team ID before exporting. [Mobile setup and device testing](docs/mobile.md)
 covers prerequisites, Android APK/Gradle setup, installed emulator selection,
 render profiles, ads, and device checks.
+
+For public iOS distribution, follow the [step-by-step App Store release guide](docs/mobile.md#app-store-release), from account setup and privacy pages through release export, TestFlight, review, and AdMob verification.
 
 ## Roadmap
 

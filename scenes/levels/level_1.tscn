@@ -74,6 +74,11 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Resume"
 
+[node name="Sound" type="Button" parent="PauseLayer/PauseScreen/Center/Panel/Stack/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Sound On"
+
 [node name="Replay" type="Button" parent="PauseLayer/PauseScreen/Center/Panel/Stack/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 4

@@ -41,6 +41,7 @@ var completion_text := "The temple road is clear."
 @onready var replay_button: Button = $PauseLayer/PauseScreen/Center/Panel/Stack/Buttons/Replay
 @onready var next_button: Button = $PauseLayer/PauseScreen/Center/Panel/Stack/Buttons/Next
 @onready var title_button: Button = $PauseLayer/PauseScreen/Center/Panel/Stack/Buttons/Title
+@onready var sound_button: Button = $PauseLayer/PauseScreen/Center/Panel/Stack/Buttons/Sound
 @onready var player = $Player
 @onready var hud = $HUD
 
@@ -152,9 +153,10 @@ func _create_enemy(encounter: Dictionary) -> Node2D:
 
 func _style_pause_screen() -> void:
 	var theme := preload("res://scenes/ui/theme_helpers.gd")
-	for button in [resume_button, next_button, replay_button, title_button]:
+	for button in [resume_button, sound_button, next_button, replay_button, title_button]:
 		theme.style_button(button, 8)
 		button.custom_minimum_size = Vector2(96, 16)
+	SoundSettings.bind_button(sound_button)
 	replay_button.hide()
 	next_button.hide()
 	details.hide()

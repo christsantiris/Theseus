@@ -9,6 +9,7 @@ const TheseusArt := preload("res://scenes/player/theseus_art.gd")
 @onready var new_game_button: Button = $UI/TitleScreen/Menu/Content/NewGame
 @onready var load_button: Button = $UI/TitleScreen/Menu/Content/Load
 @onready var controls_button: Button = $UI/TitleScreen/Menu/Content/Controls
+@onready var sound_button: Button = $UI/TitleScreen/Menu/Content/Sound
 @onready var hint: Label = $UI/TitleScreen/Menu/Content/Hint
 var privacy_button: Button
 
@@ -33,9 +34,10 @@ func _ready() -> void:
 	privacy_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	privacy_button.pressed.connect(LevelAds.show_privacy_options)
 	controls_button.add_sibling(privacy_button)
-	for button in [new_game_button, load_button, controls_button, privacy_button]:
+	for button in [new_game_button, load_button, controls_button, sound_button, privacy_button]:
 		ThemeHelpers.style_button(button, 8)
 		button.custom_minimum_size = Vector2(96, 16)
+	SoundSettings.bind_button(sound_button)
 	LevelAds.consent_changed.connect(_update_privacy_button)
 	_update_privacy_button()
 	controls_screen.back_pressed.connect(_on_controls_back)
@@ -44,6 +46,7 @@ func _ready() -> void:
 
 func _update_privacy_button() -> void:
 	privacy_button.visible = LevelAds.privacy_options_required()
+	_fit_menu()
 
 
 func _on_new_game_pressed() -> void:
@@ -70,8 +73,20 @@ func _on_controls_back() -> void:
 	_show_title()
 
 
+func _process(_delta: float) -> void:
+	if title_screen.visible:
+		_fit_menu()
+
+
+func _fit_menu() -> void:
+	var height := menu.get_combined_minimum_size().y
+	menu.offset_bottom = -4.0
+	menu.offset_top = -4.0 - height
+
+
 func _show_title() -> void:
 	hint.text = ""
 	controls_screen.hide()
 	title_screen.show()
+	_fit_menu()
 	new_game_button.grab_focus()
