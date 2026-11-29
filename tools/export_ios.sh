@@ -59,6 +59,10 @@ updated, count = re.subn(
 )
 if count == 0:
     raise SystemExit(f"No ARCHS settings found in {project}; review the Godot export template.")
+# Godot's release export names "Apple Distribution" while also enabling automatic
+# signing, which Xcode rejects as conflicting. Automatic signing archives with the
+# development identity and re-signs for the App Store when the archive is uploaded.
+updated = updated.replace('CODE_SIGN_IDENTITY = "Apple Distribution";', 'CODE_SIGN_IDENTITY = "Apple Development";')
 if updated != source:
     project.write_text(updated)
 print(f"Configured standard architectures in {count} Xcode build configurations.")
