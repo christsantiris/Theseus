@@ -10,7 +10,7 @@
 <rect x="344" y="194" width="112" height="32" fill="#bba77e" stroke="#d9c69d"/>
 <rect x="472" y="178" width="96" height="48" fill="#bba77e" stroke="#d9c69d"/>
 <g><title>Raider at X=168</title><circle cx="264" cy="208" r="11" fill="#ad4b42"/><text x="264" y="212" text-anchor="middle" fill="white" font-size="12">R</text></g>
-<g><title>Peltast at X=304</title><circle cx="400" cy="176" r="11" fill="#478f89"/><text x="400" y="180" text-anchor="middle" fill="white" font-size="12">P</text></g>
+<g><title>Peltast at X=328</title><circle cx="424" cy="176" r="11" fill="#478f89"/><text x="424" y="180" text-anchor="middle" fill="white" font-size="12">P</text></g>
 <g><title>Hoplite at X=800</title><circle cx="896" cy="208" r="11" fill="#c69e52"/><text x="896" y="212" text-anchor="middle" fill="white" font-size="12">H</text></g>
 <text x="1016" y="218" text-anchor="middle" fill="#95dca3" font-size="20">+</text>
 <text x="96" y="266" font-size="11" text-anchor="middle">0</text>
@@ -37,7 +37,7 @@
 <rect x="528" y="554" width="128" height="32" fill="#bba77e" stroke="#d9c69d"/>
 <rect x="672" y="538" width="80" height="48" fill="#bba77e" stroke="#d9c69d"/>
 <g><title>RaiderOlives at X=2128</title><circle cx="304" cy="568" r="11" fill="#ad4b42"/><text x="304" y="572" text-anchor="middle" fill="white" font-size="12">R</text></g>
-<g><title>PeltastOlives at X=2400</title><circle cx="576" cy="536" r="11" fill="#478f89"/><text x="576" y="540" text-anchor="middle" fill="white" font-size="12">P</text></g>
+<g><title>PeltastOlives at X=2440</title><circle cx="616" cy="536" r="11" fill="#478f89"/><text x="616" y="540" text-anchor="middle" fill="white" font-size="12">P</text></g>
 <g><title>RaiderTerraces at X=2704</title><circle cx="880" cy="568" r="11" fill="#ad4b42"/><text x="880" y="572" text-anchor="middle" fill="white" font-size="12">R</text></g>
 <text x="144" y="578" text-anchor="middle" fill="#95dca3" font-size="20">+</text>
 <text x="96" y="626" font-size="11" text-anchor="middle">1920</text>

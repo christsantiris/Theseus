@@ -36,6 +36,9 @@ standard elite health bonus: three hits during vulnerable states defeat him.
 His existing crouch and rise still block sword hits. Bait the attack and counter
 during recovery. Defeating him unlocks the temple gate.
 
+Each Peltast has one javelin throw along a clear, level lane; duck it, then
+fight its melee jabs.
+
 Three flasks restore two health each, at (1216, 248), (2896, 216), and
 (4496, 280). Full health leaves a flask available for later.
 
@@ -70,6 +73,10 @@ credits are in the README.
 
 ## Play testing
 
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`.
+
 ```sh
 tools/play_level.sh 7
 tools/play_mobile.sh 7
@@ -88,9 +95,9 @@ Campaign-wide rendering, painted-base grounding, countdown and ad tests include
 all ten levels where applicable. Native iOS/Android delivery and physical
 device performance still require device checks.
 
-## Extended approach
+## Route length and music
 
-The route is 20% longer: 5,760 world units with a new Sandstone Causeway section
-at X=3840–4799 before the final area. Three additional enemies occupy that
-space. The countdown is 2:00, and existing music keeps looping at its
-configured offset. Background camera coverage includes the full extended route.
+The route spans 5,760 world units across six 960-unit areas. Music starts and
+loops at the configured offset: Ancient Persia Epic Soundtrack 03, from 1:02.
+The source recording is unchanged; replaying the same level keeps the track
+playing. See the [music credits](../README.md#credits).

@@ -38,7 +38,8 @@ and its warning, reload and arrows freeze while gameplay is paused.
 | Citadel Gate | 4800–5759 | Final terraces, a flask and the elite Hoplite captain guarding the exit. |
 
 Six Hoplites, seven Peltasts and six Raiders reuse existing enemy artwork and
-behavior, with Level 4 difficulty tuning. Four health flasks restore two bars
+behavior, with Level 4 difficulty tuning. Each Peltast gets one javelin throw
+along a clear, level lane; duck the throw, then counter its melee jabs. Four health flasks restore two bars
 each. Enemies, patrol endpoints and flasks are placed on supported terrain.
 The captain unlocks the gate at (5728, 280). Finishing Troy carries the score
 into [Level 5’s mountain sanctuary](level_5.md). Death, timeout, Replay and the
@@ -63,6 +64,10 @@ Licensed under Creative Commons: By Attribution 4.0 License<br>
 
 ## Play and validation
 
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`.
+
 ```sh
 tools/play_level.sh 4
 tools/play_mobile.sh 4
@@ -78,5 +83,5 @@ The gameplay check covers city→Troy→mountain progression, tuning, supported
 placements, healing, score, Hades retry, Load, Replay, captain lock and complete
 normal-jump traversal. Rendering checks cover full-route camera overscan,
 landmark texture limits, rampart collision, exit facade, music attribution and
-nine-level picker bounds. Physical iOS/Android delivery and performance still
+ten-level picker bounds. Physical iOS/Android delivery and performance still
 require device checks.

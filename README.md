@@ -47,8 +47,21 @@ Each Peltast can throw one javelin per life along a clear landing. Duck during
 the windup to let the throw pass overhead. After throwing, the Peltast closes
 in and uses melee jabs.
 
-Each level is 5,760 world units long, with six areas and three additional
-enemies along its extended approach. Soundtracks continue looping throughout.
+Each level is 5,760 world units long, with six areas. Soundtracks continue
+looping from their configured offsets throughout an attempt.
+
+| Level | Setting | Enemies | Health flasks |
+| --- | --- | ---: | ---: |
+| 1 | The Temple Road | 19 | 4 |
+| 2 | The Rocky Coast | 20 | 3 |
+| 3 | The Sacred City | 19 | 4 |
+| 4 | Troy’s Fortifications | 19 | 4 |
+| 5 | The Mountain Sanctuary | 19 | 5 |
+| 6 | The Gorge Sanctuary | 13, counting each pup separately | 4, including two optional ledges |
+| 7 | The Pyramid Road | 20 | 3 |
+| 8 | Atlantis | 16 | 1 |
+| 9 | Knossos | 17 | 2 |
+| 10 | The Labyrinth | 16, including the Minotaur | 2 |
 
 Every attempt starts at the level entrance with full health and a **2:00 countdown**.
 Each hit that costs health also takes two seconds off the clock.
@@ -152,7 +165,8 @@ waterline to read the tide.
 The shallow canals remain safe to fall into and can be climbed out of with Jump.
 
 One continuous landscape and grounded wave-carved walls, bronze Poseidon
-statues, and ruined arches frame twenty-seven terraces. One flask supports the route. Level 7 continues into Atlantis.
+statues, and ruined arches frame twenty-seven terraces. One flask supports the
+route. Defeating the captain opens the way to Knossos, Level 9.
 
 [Level 8 guide](docs/level_8.md)
 
@@ -219,14 +233,6 @@ Android and iOS share the ten levels, artwork, combat, and level countdowns. Lan
 
 Phones render the world at 1280×720 while keeping HUD, menus, and touch controls at display resolution. A 960×540 option reduces world rendering further; simulators use a separate 320×180 preview. All profiles retain the same 320×180 game coordinates. Desktop keeps native rendering. Compare the phone budgets with `tools/play_mobile.sh 1 --mobile-render=720` and `tools/play_mobile.sh 1 --mobile-render=540`; see the [rendering profiles](docs/mobile.md#rendering-profiles).
 
-Start the installed Pixel 8 Android emulator on this Mac:
-
-```bash
-"$HOME/Library/Android/sdk/emulator/emulator" -avd Pixel_8
-```
-
-Keep that terminal open while the emulator runs. On another Mac, use `"$HOME/Library/Android/sdk/emulator/emulator" -list-avds` to find its virtual device names and replace `Pixel_8` as needed.
-
 Preview the controls with a mouse on desktop:
 
 ```sh
@@ -235,35 +241,29 @@ tools/play_mobile.sh 2      # Level 2
 tools/play_mobile.sh 6      # Level 6 entrance
 ```
 
-Start the installed iPhone 17 Pro simulator on this Mac:
-
-```bash
-xcrun simctl bootstatus 7789BA5B-D179-4740-A908-29924052D442 -b
-open -a /Applications/Xcode.app/Contents/Developer/Applications/Simulator.app --args -CurrentDeviceUDID 7789BA5B-D179-4740-A908-29924052D442
-```
-
-The first command boots the virtual iPhone if needed and waits until it is ready; the second opens its window. The device ID is specific to this Mac. Use `xcrun simctl list devices available` to find an ID on another Mac.
-
-To run Theseus, open `builds/ios/Theseus.xcodeproj` in Xcode, select an iPhone Simulator run destination, and press **Command-R**.
-
-[Mobile setup and device testing](docs/mobile.md) covers the Android APK and iOS Xcode export. iOS requires your Apple Developer Team ID before Godot can export it.
+For an iOS build, run `tools/export_ios.sh`, open
+`builds/ios/Theseus.xcodeproj`, choose your signing team and iPhone or simulator
+destination, then press **Command-R**. Review the configured Apple Developer
+Team ID before exporting. [Mobile setup and device testing](docs/mobile.md)
+covers prerequisites, Android APK/Gradle setup, installed emulator selection,
+render profiles, ads, and device checks.
 
 ## Roadmap
 
 ### Production ads
 
-The [level-complete interstitial](docs/mobile.md#ads) has Theseus's registered iOS and Android app and ad-unit IDs. Debug mobile builds use Google's test ads; release builds request the registered units. Google's consent message (UMP) runs at launch, ads wait until any required consent is answered, and the title offers **Privacy Choices** where Google requires it. Requests are non-personalized and use restricted data processing, with no cross-app tracking and no sale or sharing of data. Remaining before full serving:
+The [level-complete interstitial](docs/mobile.md#ads) has Theseus's registered iOS and Android app and ad-unit IDs. Debug mobile builds use Google's test ads; release builds request the registered units. Google's consent status refresh runs at launch, ads wait until the status permits requests, and the title offers **Privacy Choices** where UMP requires it. Requests set non-personalized ads and restricted data processing, and disable publisher first-party ID. The game does not request ATT permission. These settings do not establish that the native SDK collects no data; privacy disclosures must match the finished integration. Remaining before full serving:
 
-- Validate the consent message and test ads on a physical iPhone, and complete the App Store privacy disclosures. ATT is needed if tracking is introduced.
+- Validate consent and test ads on a physical iPhone, verify whether the finished integration tracks, and complete the App Store privacy disclosures and any required ATT flow.
 - Verify `app-ads.txt`, link the public App Store listing, and complete AdMob's readiness review.
 - Finish Android's Gradle build and Play privacy disclosures, and validate the Android consent and ad integration separately.
 
 ### Remove Ads for $0.99
 
-A one-time $0.99 purchase permanently turns off ads.
+Planned, not implemented: a one-time $0.99 purchase permanently turns off ads.
 
 - Sell a single non-consumable "Remove Ads" product through the App Store (StoreKit) and Google Play Billing.
-- After purchase, never request or show an interstitial again; Continue goes straight to the next level.
+- After purchase, never request or show an interstitial again; level completion goes straight to results, and Continue opens the next level.
 - Store the purchase locally so ads stay off offline, and confirm it with the store on launch.
 - Add **Restore Purchases**, which App Store review requires, so the purchase carries over to a reinstall or a new device.
 - Offer **Remove Ads** on the title screen and the level-complete screen, touch-friendly on phones and still usable with a keyboard.
@@ -271,13 +271,11 @@ A one-time $0.99 purchase permanently turns off ads.
 
 ## Credits
 
-Level 9 — March on Olympos (bundled track)
-
 Menus, Level 1 and Level 10 — Ancient Greek Inspired Folk. Music by <a href="https://pixabay.com/users/moonpub-15209240/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=621132">Johnny Hoeve</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=621132">Pixabay</a>
 
 Level 2 — Santorini Breeze. Music by <a href="https://pixabay.com/users/u_98673jp944-48995615/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=470783">u_98673jp944</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=470783">Pixabay</a>
 
-Level 3 — Ancient Temple. Music by <a href="https://pixabay.com/users/alex-morgan-54692529/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=587426">Alex Morgan</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=587426">Pixabay</a>
+Level 3 — Ancient Temple (starts and loops from 0:20.5). Music by <a href="https://pixabay.com/users/alex-morgan-54692529/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=587426">Alex Morgan</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=587426">Pixabay</a>
 
 Level 4 — "Ibn Al-Noor" Kevin MacLeod (incompetech.com)<br>
 Licensed under Creative Commons: By Attribution 4.0 License<br>
@@ -285,11 +283,13 @@ Licensed under Creative Commons: By Attribution 4.0 License<br>
 
 Level 5 — Atlas Egypt. Music by <a href="https://pixabay.com/users/vadim_makes_sound-54823268/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=559404">Vadim</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=559404">Pixabay</a>
 
-Level 6 — Ancient Persian Music. Music by <a href="https://pixabay.com/users/sounovamusic-51943437/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=460551">Sounova Music</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=460551">Pixabay</a>
+Level 6 — Ancient Persian Music (starts and loops from 0:21). Music by <a href="https://pixabay.com/users/sounovamusic-51943437/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=460551">Sounova Music</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=460551">Pixabay</a>
 
 Level 7 — Ancient Persia Epic Soundtrack 03 (starts and loops from 1:02). Music by <a href="https://pixabay.com/users/vjgalaxy-8110364/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=532242">Alejandro Piñero Amerio</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=532242">Pixabay</a>
 
 Level 8 — Ancient Egypt Historical Epic. Music by <a href="https://pixabay.com/users/openmindaudio-53602733/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=632173">OpenMindAudio</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=632173">Pixabay</a>
+
+Level 9 — March on Olympos (`assets/audio/music/March_on_Olympos.mp3`, bundled track; starts and loops from 0:00).
 
 Sound effect by <a href="https://pixabay.com/users/daviddumaisaudio-41768500/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=185432">David Dumais</a> from <a href="https://pixabay.com/sound-effects//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=185432">Pixabay</a>
 
@@ -317,7 +317,7 @@ tools/play_level.sh 3      # Level 3 from the entrance
 Both `tools/play_level.sh` and `tools/play_mobile.sh` import new or changed
 artwork and music before launching, so standalone runs have the required assets.
 
-To skip the wrapper script, run `godot --path . res://scenes/debug/level_select.tscn -- --level=3`, or open `scenes/debug/level_select.tscn` in the editor and press **F6**.
+To skip the wrapper script, first run `godot --headless --path . --editor --import`, then run `godot --path . res://scenes/debug/level_select.tscn -- --level=3`, or open `scenes/debug/level_select.tscn` in the editor and press **F6**. Missing imports can prevent a world script from loading, leaving the HUD above an empty scene; the `.godot/` cache is generated locally and must not be committed.
 
 Check all ten countdowns, expiry to Hades, and entrance retries:
 
@@ -343,4 +343,10 @@ godot --path . --script res://tests/scenery_grounding.gd
 godot --path . --script res://tests/texture_budget.gd
 ```
 
-Run each affected level's `tests/level_N_scenery.gd` for full-route coverage and collision checks. See [performance measurements and benchmark instructions](docs/performance.md).
+The texture check currently reports a Knossos landscape mip-policy mismatch;
+see the [current texture-import notes](docs/performance.md#texture-memory-budget).
+
+Levels 1–8 also have dedicated `tests/level_N_scenery.gd` checks. The shared
+`tests/scenery_art.gd` checks all ten levels; Knossos and the Labyrinth have
+`tests/level_9_smoke.gd` and `tests/level_10_smoke.gd` for their gameplay routes.
+See [performance measurements and benchmark instructions](docs/performance.md).

@@ -1,7 +1,7 @@
 # Level 6 — The Gorge Sanctuary
 
 A 5,760×352-pixel rocky gorge with pale limestone faces, deep dry clefts,
-weathered Greek temples, broken columns, and bright stone causeways. Eighteen
+weathered Greek temples, broken columns, and bright stone causeways. Twenty-four
 main terraces climb from y=280 to the high colonnade at y=168, then descend
 to the Hydra's sanctuary. Background ruins use muted stone; bright caps mark
 the playable path.
@@ -115,15 +115,19 @@ Session progress is held in memory; high scores are saved separately on disk.
 HydraTempleGuard at (5568, 280) guards the temple at (5712, 280). Cutting
 one or two heads leaves the gate locked. The last head awards 450 points
 once and opens the gate. Theseus climbs the temple steps and disappears
-inside before the Level 6 completion menu. Replay restarts Level 6, and
+inside before any ready mobile ad and the Level 6 completion menu. Replay restarts Level 6, and
 New Game resets the campaign to Level 1. **Continue to Level 7** enters
 [the Egyptian Pyramid Road](level_7.md) with a fresh countdown.
 
 ## Play and validation
 
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`.
+
 ```sh
 tools/play_level.sh 6
-godot --path . res://scenes/levels/level_6.tscn
+tools/play_mobile.sh 6
 godot --headless --path . --script res://tests/level_6_smoke.gd --fixed-fps 60
 godot --headless --path . --script res://tests/level_6_scenery.gd --fixed-fps 60
 ```
@@ -133,7 +137,7 @@ death/reload, individual pup scoring, survivor attacks, pickup and enemy
 placement, fatal spike recovery, real sword-and-jump combat against the Hydra
 guard, the bull ride and high flask reward, camera scrolling, temple entry,
 replay, and New Game. With combat isolated, the complete main route takes
-about 63 simulated seconds and fifteen jumps without damage or a speed boost.
+about 64 simulated seconds and thirteen jumps without damage or a speed boost.
 
 `scenes/levels/level_6_geometry.gd` keeps the original terrain cuts, spike-floor
 metadata, and one-way ledge construction while rendering the gorge in the game
@@ -148,9 +152,9 @@ bonus ledges and pit bottoms, terrain collisions, one-way settings,
 spike metadata, the Hydra's three-head gate requirement, paused facade updates,
 and isolation from the other levels.
 
-## Extended approach
+## Route length and music
 
-The route is 20% longer: 5,760 world units with a new Western Temple Court section
-at X=3840–4799 before the final area. Three additional enemies occupy that
-space. The countdown is 2:00, and existing music keeps looping at its
-configured offset. Background camera coverage includes the full extended route.
+The route spans 5,760 world units across six 960-unit areas. Music starts and
+loops at the configured offset: Ancient Persian Music, from 0:21.
+The source recording is unchanged; replaying the same level keeps the track
+playing. See the [music credits](../README.md#credits).

@@ -2,7 +2,7 @@
 
 A 5,760×320-pixel ancient Greek coastline: blue sea, distant dry islands,
 limestone outcrops, cypress trees, broken columns, and a sanctuary temple.
-Thirty-seven broad stone ledges form two climbs and a long descent. Contiguous
+Forty-three authored stone terraces form two climbs and a long descent. Contiguous
 landings prevent narrow gaps from trapping Theseus below the high terraces.
 Uphill steps rise 16 pixels, within the existing jump; descending terraces
 drop 16–48 pixels. The camera follows both axes within the taller world.
@@ -32,7 +32,7 @@ remain lossless and import at a 1,024-pixel maximum dimension. All textures stay
 below the project's 4,096-pixel mobile limit. Scenery has no mipmaps; the
 separate repeating limestone terrain retains its existing mip chain.
 
-Textured limestone covers all thirty-seven ledges. Stone caps, carved
+Textured limestone covers all forty-three terraces. Stone caps, carved
 waystones and the temple facade retain their existing art.
 `level_1_temple.gd` keeps its bronze bars synchronized with unlocking, including
 paused temple entry. The longer causeway adds seven collision pieces and three encounters; movement, bird flight heights and camera framing retain their existing rules.
@@ -80,7 +80,7 @@ Theseus's standing and ducking collision heights are 44 and 36 pixels,
 respectively, matching the visible poses so a standing player still takes a hit.
 They wake within 256 horizontal and 128 vertical pixels of the player.
 They deal one bar of contact damage per pass; remaining in one overlap cannot
-repeat the hit. There are no projectiles or added blocking controls. Sword
+repeat the hit. These coastal enemies never throw projectiles; no blocking control is needed. Sword
 damage still requires the extended-blade attack frame. Landing onto a bird
 uses the existing mutual collision rule: each actor loses one health.
 
@@ -110,15 +110,20 @@ level and countdown. New Game resets the campaign and score to Level 1.
 Session progress is held in memory; high scores are saved separately on disk.
 
 Defeat SpartoiSanctuaryGuard to open the temple at (5712, 280). Theseus climbs
-the temple steps and disappears into the doorway before the completion menu.
+the temple steps and disappears into the doorway before any ready mobile ad and the completion menu.
 Replay Level restarts Level 2; New Game on the title starts Level 1 and clears
 the run. Level 2 completion also offers **Continue to Level 3**, leading to
 [The Sacred City](level_3.md). Entering town starts a new countdown at the Level 3 entrance.
 
 ## Run and validation
 
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`.
+
 ```sh
-godot --path . --scene res://scenes/levels/level_2.tscn
+tools/play_level.sh 2
+tools/play_mobile.sh 2
 godot --headless --path . --script res://tests/coastal_enemies.gd --fixed-fps 60
 godot --headless --path . --script res://tests/level_2_smoke.gd --fixed-fps 60
 godot --headless --path . --script res://tests/level_2_scenery.gd --fixed-fps 60
@@ -126,7 +131,7 @@ godot --headless --path . --script res://tests/level_2_scenery.gd --fixed-fps 60
 
 The enemy test uses Theseus's actual input, ducking shape, jump arc, attack
 animation, and sword query to verify both bird lanes and their defenses. It
-checks opaque sprite bounds for every high-bird wing frame at all three high
+checks opaque sprite bounds for every high-bird wing frame at all four high
 lanes, ensuring the art clears the helmet as well as the collision shape. It
 also checks Telchine jabs, Spartoi lunges, recovery, and damage.
 
@@ -142,9 +147,9 @@ non-repeating painting, monotonic texture sampling, sixteen complete landmarks
 anchored to the world, authored ledge collisions, paused gate updates, and
 isolation from the other levels.
 
-## Extended approach
+## Route length and music
 
-The route is 20% longer: 5,760 world units with a new Saltwind Causeway section
-at X=3840–4799 before the final area. Three additional enemies occupy that
-space. The countdown is 2:00, and existing music keeps looping at its
-configured offset. Background camera coverage includes the full extended route.
+The route spans 5,760 world units across six 960-unit areas. Music starts and
+loops at the configured offset: Santorini Breeze, from 0:00.
+The source recording is unchanged; replaying the same level keeps the track
+playing. See the [music credits](../README.md#credits).

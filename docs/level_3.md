@@ -61,7 +61,7 @@ ledges, and the camera follows the taller route vertically.
 There are four Hoplites, five Peltasts, five Spartoi and five Lamia, nineteen total. Each has two health points,
 except HopliteAcropolisGuard: gate guards from this level on are elites with three.
 Lamia and Hoplites award 150 points; Spartoi and Peltasts award 100, for a maximum
-combat score of 2,000. Earlier fights can be bypassed; the temple Hoplite must be
+combat score of 2,350. Earlier fights can be bypassed; the temple Hoplite must be
 defeated to open the exit.
 
 | Enemy | Role and counter |
@@ -69,7 +69,7 @@ defeated to open the exit.
 | Lamia | Coils on a broad platform, telegraphs a long melee strike, then withdraws into invulnerable coils. Bait the strike and retreat, jump it, or move behind her locked facing. Wait for the coils to open before counterattacking. |
 | Hoplite | Reuses the crouch, rise, march, and spear thrust behavior. Avoid body contact after he stands; time sword hits while he is exposed. |
 | Spartoi | Reuses Raider's committed sword lunge. Bait the windup and counter during recovery. |
-| Peltast | Can throw one javelin per life while Theseus is outside jab range, then closes in and uses only melee jabs. Jump the javelin, or step in and counter the jab recovery. |
+| Peltast | Throws one javelin per life along a clear, level firing lane. Duck during the windup to let it pass overhead. After throwing, closes in for melee jabs; retreat or jump the jab and counter during recovery. |
 
 Lamia's workshop, agora, and temple landings provide room to back out of her
 68-pixel engagement range. Her protective retreat and guard last 0.83 seconds, followed
@@ -94,12 +94,16 @@ level and countdown. New Game resets the campaign and score to Level 1.
 Session progress is held in memory; high scores are saved separately on disk.
 
 Defeating HopliteAcropolisGuard unlocks the temple at (5712, 280). Theseus climbs
-the steps and fades into the doorway before the Level 3 completion menu. Replay
+the steps and fades into the doorway before any ready mobile ad and the Level 3 completion menu. Replay
 Level restarts the town; New Game explicitly clears the run and starts Level 1.
 Completion also offers **Continue to Level 4**, entering the
 [Troy’s fortifications](level_4.md) and starting a fresh countdown.
 
 ## Editing and validation
+
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`.
 
 `scenes/levels/level_3_layout.gd` owns the route, patrols, time limit, flasks, and tips.
 `level_3_geometry.gd` creates the authored terrain collisions and renders the
@@ -112,7 +116,8 @@ inherits the existing HUD, pause menu, level countdown, and temple entry flow.
 The shared controller registers Lamia and labels Continue for the next level.
 
 ```sh
-godot --path . --scene res://scenes/levels/level_3.tscn
+tools/play_level.sh 3
+tools/play_mobile.sh 3
 godot --headless --path . --script res://tests/level_3_smoke.gd --fixed-fps 60
 godot --headless --path . --script res://tests/level_3_scenery.gd --fixed-fps 60
 godot --headless --path . --script res://tests/lamia_behavior.gd --fixed-fps 60
@@ -130,9 +135,9 @@ and checks authored terrace collisions, paused gate updates, and isolation
 from the other levels.
 Combat difficulty and first-clear pacing still need a human playthrough.
 
-## Extended approach
+## Route length and music
 
-The route is 20% longer: 5,760 world units with a new Processional Courts section
-at X=3840–4799 before the final area. Three additional enemies occupy that
-space. The countdown is 2:00, and existing music keeps looping at its
-configured offset. Background camera coverage includes the full extended route.
+The route spans 5,760 world units across six 960-unit areas. Music starts and
+loops at the configured offset: Ancient Temple, from 0:20.5.
+The source recording is unchanged; replaying the same level keeps the track
+playing. See the [music credits](../README.md#credits).

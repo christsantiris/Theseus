@@ -47,6 +47,8 @@ Ducking still holds position, as it does elsewhere in the game.
 | The Minotaur's Lair | 4800–5759 | Broad flat charge arena, locked exit. |
 
 There are five of each soldier, one Minotaur, and two two-health flasks.
+Each Peltast can throw one javelin along a clear, level lane, then uses only
+melee attacks. Duck the throw; it travels above the crouching pose.
 
 Every attempt starts at the level entrance with full health and a **2:00 countdown**.
 Each hit that costs health also takes two seconds off the clock.
@@ -114,9 +116,13 @@ the existing 720p/540p budgets and separate simulator preview.
 
 ## Play testing
 
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`.
+
 ```bash
-tools/play_level.sh 9
-tools/play_mobile.sh 9
+tools/play_level.sh 10
+tools/play_mobile.sh 10
 ```
 
 Use the ordinary jump and sword
@@ -134,19 +140,18 @@ entrance progression, gate locking, final victory, and replay. The boss test
 separately uses actual player movement and sword attacks to check charge
 clearance and damage, plus attack ordering, focus, retreat, pause, and defeat.
 
-Validation passed for the boss and route with desktop and mobile controls,
-existing player combat, complete character frames, all ten scenery layouts,
-and 720p/540p/preview render profiles with HUD, safe-area, and resize checks.
-The native iOS Simulator displayed the boss, Theseus, torches, and touch controls
+Earlier development checks exercised the boss, route, player combat, artwork,
+and phone render profiles. The native iOS Simulator displayed the boss,
+Theseus, torches, and touch controls
 at both preview and 720p; it reported three visible torch lights. Its renderer
 was Apple Software Renderer, so these checks do not establish phone performance.
 An isolated stock-template Android debug APK also exported successfully; native
 Android gameplay, production Gradle/ads, and physical phone performance remain
 unverified. The normal iOS campaign app was restored after the probe.
 
-## Extended approach
+## Route length and music
 
-The route is 20% longer: 5,760 world units with a new The Silent Gallery section
-at X=3840–4799 before the final area. Three additional enemies occupy that
-space. The countdown is 2:00, and existing music keeps looping at its
-configured offset. Background camera coverage includes the full extended route.
+The route spans 5,760 world units across six 960-unit areas. Music starts and
+loops at the configured offset: Ancient Greek Inspired Folk, from 0:00.
+The source recording is unchanged; replaying the same level keeps the track
+playing. See the [music credits](../README.md#credits).

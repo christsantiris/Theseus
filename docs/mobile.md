@@ -1,6 +1,9 @@
 # Mobile setup and testing
 
-The same Godot project targets Android and iOS. All ten levels use the existing movement, collision shapes, jump heights, sword timing, enemy behavior, level countdowns, and entrance retries. The mobile interface activates automatically on phones and tablets. Desktop play keeps its keyboard interface.
+The same Godot project targets iOS and Android, with iOS as the primary release
+platform. Both share all ten levels, player physics, combat, two-minute level
+countdowns, damage time penalties, and entrance retries. The mobile interface
+activates automatically on phones and tablets. Desktop keeps keyboard controls.
 
 ## Controls and display
 
@@ -12,11 +15,11 @@ The game uses either landscape orientation and retains its 320×180 gameplay vie
 
 Character sheets keep their full-resolution artwork and transparency, with frames arranged into rows so every texture fits within 4096×4096. Frame sizes, animation timing, and collision shapes are unchanged. Display safe areas are converted from physical screen pixels to game coordinates, including letterboxing, so movement and action buttons remain separated on phones and tablets.
 
-Opaque continuous landscapes and terrain tiles use S3TC on supported desktop GPUs and ETC2 on supported mobile GPUs. Web exports include both variants. Character sheets, transparent props, fonts and UI stay lossless. Only the five separate terrain tiles generate mipmaps; character and panorama atlases do not. Unsupported GPUs may decode textures to uncompressed memory, so emulator results need separate interpretation. See the [texture measurements and tradeoffs](performance.md#texture-memory-budget).
+Opaque continuous landscapes and terrain tiles use S3TC on supported desktop GPUs and ETC2 on supported mobile GPUs. Web exports include both variants. Character sheets, transparent props, fonts and UI stay lossless. The five separate terrain tiles generate mipmaps; Knossos's landscape also currently imports with mipmaps. Other landscapes and character atlases do not. Unsupported GPUs may decode textures to uncompressed memory, so emulator results need separate interpretation. See the [texture measurements and tradeoffs](performance.md#texture-memory-budget).
 
-Level 1 uses one non-repeating landscape and thirteen complete transparent scenery objects instead of panorama blends. Its new cutouts stay lossless; the grove and colonnade import at a 1,024-pixel maximum dimension and the aqueduct at its full 2,172-pixel width. Gameplay coordinates, touch placement, and all render profiles are unchanged.
+Level 1 uses one non-repeating landscape and fifteen complete transparent scenery objects. Its cutouts stay lossless; the grove and colonnade import at a 1,024-pixel maximum dimension and the aqueduct at its full 2,172-pixel width. Gameplay coordinates and touch placement are shared across render profiles.
 
-Level 2 now uses one continuous coast and fourteen complete landmarks anchored to its original ledges. Its three cutouts stay lossless with a 1,024-pixel import limit; the wider sea painting uses GPU compression. Both scenery renderers preserve viewport coverage through their full camera ranges.
+Level 2 uses one continuous coast and sixteen complete landmarks anchored to its ledges. Its three cutouts stay lossless with a 1,024-pixel import limit; the sea painting uses GPU compression. Every level uses a continuous landscape: Troy is Level 4, Egypt Level 7, Atlantis Level 8, Knossos Level 9, and the final Labyrinth Level 10.
 
 ## Rendering profiles
 
@@ -51,17 +54,24 @@ tools/play_mobile.sh
 tools/play_mobile.sh 3       # level entrance
 ```
 
+Both play-test wrappers import new or changed artwork and music before launching.
 Click and hold the touch buttons with a mouse. A mouse tests one touch at a time; a device is needed for manual multitouch testing. Keyboard controls also work in the preview. Set `GODOT=/path/to/godot` if needed. Extra engine flags follow the level argument, for example `tools/play_mobile.sh 2 --resolution 1280x720`.
 
 Without the wrapper:
 
 ```sh
+godot --headless --path . --editor --import
 godot --path . -- --mobile-controls
 ```
 
+Run the import command before direct launches, tests, or exports after adding
+assets. The generated `.godot/` cache stays out of Git. If a level shows its HUD
+over an empty world, check the console for failed texture or script preloads,
+finish the import, and restart the running game.
+
 ## Android
 
-The `Android` export preset builds a debug APK with ARM64 for phones and x86_64 for Intel emulators, package `com.theseus.adventure`, version `0.1.0`. It uses a Gradle build so the AdMob library can be packaged. The current template requires Android 7.0/API 24 or later and OpenGL ES 3.0. The preset requests Internet and network-state permission so the between-level ad can load.
+The `Android` export preset builds an APK with ARM64 and x86_64 enabled, package `com.theseus.adventure`, version `0.1.0`, version code `1`. It uses Gradle so the AdMob library can be packaged. Minimum SDK and build-tool requirements come from the matching Godot template. The preset requests Internet and network-state permission so between-level ads can load.
 
 Install export templates matching your Godot version through **Editor → Manage Export Templates**. Configure Java SDK Path and Android SDK Path in **Editor Settings → Export → Android**. See [Godot's Android export instructions](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) for SDK setup.
 
@@ -85,9 +95,11 @@ You can also copy the APK to the phone and open it there. The debug APK is for l
 
 ### Android emulator
 
-This Mac has an x86_64 virtual device named `Pixel_8`. Start it in a terminal:
+List installed virtual devices, then start one by name. `Pixel_8` is an example;
+substitute a name returned by the first command:
 
 ```sh
+"$HOME/Library/Android/sdk/emulator/emulator" -list-avds
 "$HOME/Library/Android/sdk/emulator/emulator" -avd Pixel_8
 ```
 
@@ -98,7 +110,9 @@ Once Android's home screen appears, rebuild the APK using the export command abo
 "$HOME/Library/Android/sdk/platform-tools/adb" -e shell am start -n com.theseus.adventure/com.godot.game.GodotAppLauncher
 ```
 
-`-e` selects the emulator instead of a connected physical phone. If using another computer, list its virtual devices with `emulator -list-avds` and substitute the name. No architecture changes in Godot's UI are needed.
+`-e` selects the emulator instead of a connected physical phone. Keep the
+emulator terminal open while it runs. No architecture changes in Godot's UI
+are needed for the enabled ARM64/x86_64 targets.
 
 ## iOS
 
@@ -111,7 +125,7 @@ tools/export_ios.sh            # debug: Google's test ads
 tools/export_ios.sh --release  # release: registered ad units, for App Store archives
 ```
 
-The helper requires Python 3 and Xcode's command-line tools, and uses `GODOT` if set. It exports the game, then sets **Architectures** to `$(ARCHS_STANDARD)` in every generated Xcode build configuration. It also inspects the actual simulator library and adds an iOS Simulator architecture override matching its available slices. The installed template contains x86_64 simulator code, so simulator builds use x86_64 while physical iPhone/iPad builds retain ARM64. Use the helper for subsequent exports: exporting directly through Godot's UI or CLI writes the template's ARM64-only settings again. The generated Xcode project remains in the ignored `builds/ios/` directory.
+The helper requires Python 3 and Xcode's command-line tools, and uses `GODOT` if set. It exports the game, then sets **Architectures** to `$(ARCHS_STANDARD)` in every generated Xcode build configuration. It inspects the exported simulator library and adds an iOS Simulator override matching its available slices. The available simulator architectures depend on the installed export template; the helper prints them. Use it for subsequent exports because a direct Godot export rewrites these settings. The generated Xcode project remains in the ignored `builds/ios/` directory. Import new assets before invoking this export helper.
 
 Open the generated Xcode project in the export directory, select your development team under **Signing & Capabilities**, connect an iPhone or iPad, choose it as the run destination, and run. Xcode manages the device's signing and provisioning. App Store or TestFlight publishing is a separate step.
 
@@ -127,7 +141,13 @@ On this Intel Mac, profiling showed the iOS Simulator's OpenGL renderer rasteriz
 
 ## Ads
 
-After the temple-entry animation finishes, a ready interstitial appears following a 0.35-second pause for gameplay taps to settle. Results and Continue stay hidden until the ad closes or fails to show. Gameplay and the countdown remain paused throughout. If no ad is ready or consent does not permit ads, results appear immediately without waiting for a load; a late-loading ad cannot interrupt them. Continue opens the next level directly. Replay, Title, death, Hades, and the final Level 10 victory do not show an ad. This places the ad before the results screen's Continue button, following [Google's placement guidance](https://support.google.com/admob/answer/6201350).
+Levels 1–9 use this flow: **finish temple entry → 0.35-second transition → ready
+ad → results → Continue → next level**. Results and Continue stay hidden until
+the ad closes or fails to show. Gameplay and the countdown remain paused
+throughout. If no ad is ready or consent status does not permit ads, results
+appear immediately without waiting for a load; a late-loading ad cannot
+interrupt them. Replay, Title, death, Hades, and the final Level 10 victory do
+not show an ad. See [Google's placement guidance](https://support.google.com/admob/answer/6201350).
 
 Theseus's iOS AdMob app ID is configured under `admob/general/ios/app_id` in `project.godot`: `ca-app-pub-9323307074562151~5989083331`. Its registered interstitial unit is `ca-app-pub-9323307074562151/2070019624` in `scenes/ui/level_ads.gd`. These identifiers are distinct from the Apple bundle identifier, `com.theseus.adventure`.
 
@@ -150,7 +170,22 @@ consent_test_device_id="<hashed device id>"
 
 Remove it before committing; `tests/level_ads.gd` fails while it is set. Debug builds with that setting force the European geography for that device only. Release builds ignore it.
 
-Every interstitial request sets `npa=1` (non-personalized ads) and `rdp=1` (Google's restricted data processing, so data is not sold or shared under US state privacy laws), and SDK initialization disables publisher first-party ID. These apply whatever a player answers in a consent message. AdMob therefore publishes only the European regulations message; no US state regulations opt-out message is needed. The game does not request App Tracking Transparency permission. These settings implement the non-personalized request preference; they do not prove the finished integration performs no tracking. Validate the consent flow and ads on a physical iPhone, and complete the App Store privacy disclosures against the actual SDK configuration. See [Google's consent setup](https://developers.google.com/admob/ios/privacy) and [non-personalized ads guidance](https://support.google.com/admob/answer/7676680).
+Every interstitial request sets `npa=1` (non-personalized ads) and `rdp=1`
+(restricted data processing), and SDK initialization disables publisher
+first-party ID. These settings apply regardless of the form response. The
+repository cannot verify which messages are published in the AdMob console:
+UMP and that external configuration determine which forms appear, including
+whether a US player sees privacy options. Do not describe the game as collecting
+no data based solely on these flags. Non-personalized ads can still use
+identifiers for frequency capping and reporting, with consent where required.
+See [Google's consent setup](https://developers.google.com/admob/ios/privacy)
+and [non-personalized ads guidance](https://support.google.com/admob/answer/7676680).
+
+UMP privacy choices and Apple's App Tracking Transparency permission serve
+different purposes. The game currently makes no ATT permission request. Check
+the actual native SDK behavior and configuration when completing App Store
+privacy disclosures; if the integration tracks under Apple's definition, ATT
+permission is required. See [Apple's privacy and data-use guidance](https://developer.apple.com/app-store/user-privacy-and-data-use/).
 
 Once the app is publicly listed, link the existing iOS entry to its App Store listing and complete `app-ads.txt` verification and AdMob's readiness review. Registration alone does not enable full ad serving.
 
@@ -176,9 +211,15 @@ godot --headless --path . --script res://tests/mobile_controls.gd --fixed-fps 60
 godot --headless --path . --script res://tests/mobile_controls.gd --fixed-fps 60 -- --mobile-controls --mobile-render=540
 ```
 
-The second command checks desktop controls and integer scaling. The existing combat, animation, Hades, and eight level smoke tests also run without mobile controls.
+The second command checks desktop controls and integer scaling. The combat,
+animation, Hades, and all ten `tests/level_N_smoke.gd` suites also have desktop
+coverage. Run a relevant smoke suite again with `-- --mobile-controls` when
+checking touch interactions; no desktop test establishes native-device behavior.
 
-The artwork check verifies mobile-safe texture dimensions, complete atlas regions, and visible pixels for Theseus and every enemy type. The touch checks include physical display insets on an iPhone, an Android phone, and a tablet.
+The artwork check verifies mobile-safe texture dimensions, complete atlas regions,
+and visible pixels for Theseus and every enemy type. The touch checks use
+simulated display-inset fixtures for an iPhone, an Android phone, and a tablet;
+those fixtures are not physical-device tests.
 
 The rendering check reads back the actual world targets, verifies screen markers through the world and final composition for all ten levels, compares identical movement/jump/sword-frame histories across profiles, checks left/right safe-area layouts and display resizes, and sends a real mouse click through the presentation layer to a title button. [Performance measurements](performance.md#mobile-rendering-budget) separate hardware browser results from software-rendered simulators.
 

@@ -62,7 +62,7 @@ Retry Level uses the same entrance restart as any other death.
 | FoothillPit | 304 | 280 | 32 / 24 |
 | SwitchbackPit | 1344 | 280 | 40 / 24 |
 | HighPassPit | 3088 | 168 | 40 / 24 |
-| SummitPit | 4224 | 280 | 40 / 24 |
+| SummitPit | 5184 | 280 | 40 / 24 |
 
 The terrain's collision and drawing use the same cutout definitions. Pit beds
 are marked as unsafe destinations for Satyr hops. Player damage checks the
@@ -85,17 +85,17 @@ horn reach, safe bounce, and wine drops are unchanged. Review them with
 
 | Enemy | Count | Health / score | Counter |
 | --- | --- | --- | --- |
-| Cyclops Slinger | 4 | 3 / 200 | A slow, committed windup launches one boulder along a fixed arc. Jump the descending boulder or destroy it with a timed sword hit. Close during the long reload opening. Within 40 pixels and 20 pixels of the same foot height, it chooses a held-boulder slam for its next attack: 0.65-second windup, 0.2-second impact and 0.9-second recovery before level scaling. Jump or back away, then counter. Each slam costs at most one health; it never launches a boulder. |
-| Satyr | 4 | 2 / 125 | Varied hops use supported landing spots. Bait or jump the short horn charge, or land on its head to bounce safely and deal one damage. |
+| Cyclops Slinger | 5 | 3 / 200 | A slow, committed windup launches one boulder along a fixed arc. Jump the descending boulder or destroy it with a timed sword hit. Close during the long reload opening. Within 40 pixels and 20 pixels of the same foot height, it chooses a held-boulder slam for its next attack: 0.65-second windup, 0.2-second impact and 0.9-second recovery before level scaling. Jump or back away, then counter. Each slam costs at most one health; it never launches a boulder. |
+| Satyr | 5 | 2 / 125 | Varied hops use supported landing spots. Bait or jump the short horn charge, or land on its head to bounce safely and deal one damage. |
 | Raider | 4 | 2 / 100 | Bait the committed sword lunge, then counter during recovery. Keeps pursuing Theseus on safe ground. |
-| Telchine | 4 | 2 / 100 | Closes in and jabs with a held trident, using a 0.25-second windup and 0.45-second cooldown before level scaling. Jump or retreat, then counter during recovery. Never throws. |
+| Telchine | 5 | 2 / 100 | Closes in and jabs with a held trident, using a 0.25-second windup and 0.45-second cooldown before level scaling. Jump or retreat, then counter during recovery. Never throws. |
 
 A Cyclops locks its slam direction during the raised-stone warning. Moving
 behind it or retreating avoids the front-only impact. The windup and recovery
 are safe for sword counters; pause freezes the whole attack. A committed
 throw still finishes normally, and its long reload remains a safe opening.
 
-The maximum combat score is 2,100. Satyrs have a 35% chance to drop stolen wine,
+The nineteen enemies award a maximum combat score of 2,525. Satyrs have a 35% chance to drop stolen wine,
 which grants six seconds of 35% faster movement with a visible timer. Another
 pickup refreshes the duration without stacking speed. The level's required
 jumps all work without it. Five health flasks restore two bars each.
@@ -114,15 +114,19 @@ level and countdown. New Game resets the campaign and score to Level 1.
 Session progress is held in memory; high scores are saved separately on disk.
 
 Defeat RaiderSummitGuard to unlock the sanctuary at (5712, 280). Theseus climbs
-the steps and disappears into its doorway before the completion menu. Continue
+the steps and disappears into its doorway before any ready mobile ad and the completion menu. Continue
 opens [Level 6's rocky gorge](level_6.md) with a fresh countdown. Replay Level
 restarts Level 5, while New Game explicitly resets the campaign to Level 1.
 
 ## Play and validation
 
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`.
+
 ```sh
 tools/play_level.sh 5
-godot --path . --scene res://scenes/levels/level_5.tscn
+tools/play_mobile.sh 5
 godot --headless --path . --script res://tests/spike_pits.gd --fixed-fps 60
 godot --headless --path . --script res://tests/level_5_smoke.gd --fixed-fps 60
 godot --headless --path . --script res://tests/level_5_scenery.gd --fixed-fps 60
@@ -130,7 +134,7 @@ godot --headless --path . --script res://tests/level_5_scenery.gd --fixed-fps 60
 
 The pit suite tests all four jumps and escapes in both directions, actual fall
 damage, no automatic ejection, repeated-hit grace, pause, wine-assisted jumping,
-and unsafe Satyr landing rejection. The level suite checks Level 3→4, entrance
+and unsafe Satyr landing rejection. The level suite checks Level 4→5, entrance
 retries, actual death/reload including fatal spike damage, enemy and
 pickup placement, Cyclops engagement, the debug launcher, level score rollback, camera scrolling, temple entry, replay, and New Game.
 
@@ -151,9 +155,9 @@ clear pit openings, and full camera coverage from the foothills
 to the high pass and pit bottoms, every terrain collision and cutout, spike-floor
 metadata, hazard dimensions, paused gate updates, and isolation from other levels.
 
-## Extended approach
+## Route length and music
 
-The route is 20% longer: 5,760 world units with a new Cypress Ridge section
-at X=3840–4799 before the final area. Three additional enemies occupy that
-space. The countdown is 2:00, and existing music keeps looping at its
-configured offset. Background camera coverage includes the full extended route.
+The route spans 5,760 world units across six 960-unit areas. Music starts and
+loops at the configured offset: Atlas Egypt, from 0:00.
+The source recording is unchanged; replaying the same level keeps the track
+playing. See the [music credits](../README.md#credits).

@@ -1,33 +1,181 @@
 # Background builds and performance
 
+This guide describes the current ten-level campaign. The measurement tables at
+the end are historical snapshots from earlier artwork and shorter routes;
+they are not current build sizes, frame rates, or device certification.
+
 ## Continuous scenery
 
-All ten levels load one continuous distant landscape plus complete
-transparent landmarks. Landmarks stay fixed to authored ground; the distant
-painting scrolls with the camera. Each source landscape is 2,172×724 pixels.
-No runtime seam searches, GPU readbacks, blend shaders, overlap atlases, masks,
-or repeated ground extensions remain. The obsolete seam baker and its assets
-have been removed.
+Every route is 5,760 world units long, split into six 960-unit areas. Each uses
+one 2,172×724 distant landscape, preserving its 3:1 proportions. Parallax and
+overscan cover the camera through climbs, jumps, pit beds, and exit approaches.
+There is no runtime seam baking, panorama blending, or image readback for scenery.
 
-| Level | Landscape in world units | Horizontal / vertical camera travel | Landmarks |
-| --- | --- | --- | --- |
-| 1, Attic road | 768×256 | 8% / 30% | 15 |
-| 2, Aegean coast | 864×288 | 10% / 25% | 16 |
-| 3, sacred city | 864×288 | 10% / 25% | 14 |
-| 4, mountain terraces | 912×304 | 10.5% / 25% | 15 |
-| 5, temple gorge | 912×304 | 10.5% / 25% | 13 |
-| 6, Egyptian desert | 912×304 | 10.5% / 25% | 12 |
-| 7, Atlantis | 912×304 | 10.5% / 25% | 15 |
-| 8, labyrinth | 912×304 | 10.5% / 25% | 6 torches |
+| Level | Setting | Landscape in world units | Horizontal / vertical camera travel | Landmarks |
+| --- | --- | --- | --- | ---: |
+| 1 | Temple Road | 768×256 | 8% / 30% | 15 |
+| 2 | Rocky Coast | 864×288 | 10% / 25% | 16 |
+| 3 | Sacred City | 864×288 | 10% / 25% | 14 |
+| 4 | Troy | 912×304 | 10.5% / 25% | 16 |
+| 5 | Mountain Sanctuary | 912×304 | 10.5% / 25% | 15 |
+| 6 | Gorge Sanctuary | 912×304 | 10.5% / 25% | 13 |
+| 7 | Pyramid Road | 912×304 | 10.5% / 25% | 12 |
+| 8 | Atlantis | 912×304 | 10.5% / 25% | 15 |
+| 9 | Knossos | 912×304 | 10.5% / 25% | 14 |
+| 10 | Labyrinth | 912×304 | 10.5% / 25% | 6 torches |
 
-Opaque landscapes retain GPU compression (S3TC desktop, ETC2 mobile). New
-transparent landmarks use lossless imports within the 4,096-pixel mobile texture
-limit, without mipmaps. Fonts, UI, and characters remain lossless. Terrain keeps
-its existing isolated-tile mipmaps. After editing artwork, run Godot's ordinary
-import, each affected level's scenery check, and the ground-contact check below.
+Level 1's midground also scrolls at 82% of horizontal camera travel; its bases
+follow the flat road. Levels 2–9 keep standing landmarks on authored landings.
+The Labyrinth's torches move with its painted walls. Landscape source folders
+retain some earlier numbering, so use each `level_N_geometry.gd` to find the
+actual assets rather than assuming an asset folder equals a campaign number.
 
-The historical benchmark sections below describe earlier artwork revisions;
-they are not measurements of the current continuous scenery.
+## Importing assets and launching
+
+Both `tools/play_level.sh` and `tools/play_mobile.sh` run the Godot editor import
+before starting the game. Direct Godot launches, tests, and exports should be
+preceded by an import after adding or changing resources:
+
+```sh
+godot --headless --path . --editor --import
+tools/play_level.sh 9
+tools/play_mobile.sh 9 --mobile-render=720
+```
+
+A missing imported texture can make a geometry script's preload fail. The HUD
+can then remain visible while terrain and scenery are absent. Finish the import
+and restart the game; changing the level layout does not repair a missing cache.
+Source images and their `.import` settings belong in Git. The generated
+`.godot/` directory, builds, logs, captures, and scratch scripts do not.
+
+## Texture memory budget
+
+Opaque backgrounds use standard-quality S3TC desktop and ETC2 mobile imports.
+The Web preset includes both variants. Characters, transparent scenery, fonts,
+and UI remain lossless. Textures fit the project's 4,096-pixel mobile limit.
+The five reusable stone terrain textures generate mipmaps and are sampled with
+mip-aware filters. Knossos's `cretan_valley.png` currently also generates
+mipmaps; the other landscape imports do not.
+
+`tests/texture_budget.gd` currently fails three Knossos mip-policy assertions:
+it still expects terrain-only mipmaps, while the panorama and its two imported
+variants contain mipmaps. Reconcile the intended policy with that import
+setting before treating the texture suite as a pass.
+
+GPU texture accounting is neither total process RSS nor measured device VRAM
+residency. Unsupported formats may decode to uncompressed textures. The native
+composition framebuffer, fixed world targets, lossless characters, audio, SDKs,
+and browser overhead all contribute to memory beyond a compressed panorama.
+
+```sh
+godot --path . --script res://tests/texture_budget.gd
+```
+
+Add `-- --captures=/tmp/theseus-terrain` to retain terrain comparisons outside
+the repository. The test inspects desktop and mobile payloads and compares
+minified terrain with lossless references. ETC2 readback on a desktop GPU may
+emit conversion warnings; distinguish those from assertion failures.
+
+## Scenery ground contacts
+
+`scenes/levels/scenery_grounding.gd` stores measured painted-base anchors for
+transparent scenery. One world unit of ground overlap closes bilinear-filtered
+padding gaps. Grounded landmarks leave pit and canal openings clear; their
+painted footprint must remain on one supported landing. Gameplay performs no
+alpha scanning or image readback.
+
+The shared ground-contact check samples imported alpha and rendered pixels at
+preview, 540p, 720p, and desktop scales, includes a floating-tree negative
+control, and checks actual landmark placement in Levels 1–9. The Labyrinth's
+wall-mounted torches use their own placement and lighting logic.
+
+```sh
+godot --path . --script res://tests/scenery_grounding.gd
+```
+
+## Mobile rendering budget
+
+Physical phones/tablets and mobile web default to a 1280×720 world target.
+An optional 960×540 profile reduces shading cost. Detected simulators use a
+320×180 preview, including UI; desktop defaults to native rendering. Phone
+profiles keep HUD, menus, and touch controls at display resolution. All share
+the same 320×180 gameplay coordinates, root camera, physics world, scene
+ownership, and attack timing. See [profile selection](mobile.md#rendering-profiles).
+
+The fixed-size world `SubViewport` adds a framebuffer rather than reducing
+source texture memory. The historical comparison measured about 7.03 MiB of
+extra texture accounting at 720p and 3.96 MiB at 540p. The root viewport still
+performs a native-resolution composition pass.
+
+```sh
+godot --path . --script res://tests/mobile_rendering.gd --fixed-fps 60 -- --mobile-controls
+godot --headless --path . --script res://tests/mobile_controls.gd --fixed-fps 60 -- --mobile-controls --mobile-render=720
+godot --headless --path . --script res://tests/mobile_controls.gd --fixed-fps 60 -- --mobile-controls --mobile-render=540
+```
+
+The renderer check covers all ten levels, actual world/composition pixels,
+resize and safe-area fixtures, mouse input through the presentation layer,
+and matching movement/jump/sword histories between profiles. It also compares
+underwater player movement in Atlantis. Fixtures and desktop touch previews do
+not establish physical iOS/Android performance, rotation quality, or heat.
+
+## Atlantis tides and hazards
+
+Atlantis is Level 8. Its 26-second tide holds low for four seconds, fills for
+eight, holds high for six, then drains for eight. Water strips, ripples, and
+bubbles are clipped to visible open terrain. There is no tide countdown meter,
+extra refraction viewport, or gameplay image readback. Read the waterline.
+
+Drag reduces Theseus from 90 to 63 units/second at full immersion without
+changing jump height or sword timing. Above half tide, Merfolk pursue at double
+speed and use a committed lunge. At half tide or lower, each role returns to
+its normal attack. The three jet banks have approach-triggered warnings and
+3–3.25-second bursts. See the [Atlantis guide](level_8.md) for exact timings.
+
+## Knossos and final labyrinth lighting
+
+Knossos is Level 9, between Atlantis and the final Labyrinth. Its Minoan
+landscape, grounded porticos, olive groves, and retaining walls use existing
+rendering profiles. Three fire banks and five shallow spike pits share the
+common hazard controllers. `March_on_Olympos.mp3` starts and loops at 0:00.
+
+The [Labyrinth](level_10.md) is Level 10. Six animated torches share one
+128×128 radial light texture, hide distant lights, and disable shadows. Cool
+ambient modulation affects the world while leaving HUD and touch controls
+readable. The Minotaur and torch atlases remain lossless. Three iron pendulums
+clear the ducking pose; the stone gate and final boss retain real collisions.
+
+## Route and audio checks
+
+All ten levels start with 120 seconds. Each hit that costs health removes two
+seconds as well. Pause, app interruptions, temple entry, ads, and results freeze
+the countdown. Each death or replay starts at the entrance. Music loops from
+its selected offset; replaying the same track does not restart it.
+
+```sh
+godot --path . --script res://tests/scenery_art.gd --fixed-fps 60
+godot --headless --path . --script res://tests/music_loops.gd
+godot --headless --path . --script res://tests/level_timers.gd --fixed-fps 60
+godot --headless --path . --script res://tests/level_timers.gd --fixed-fps 60 -- --mobile-controls
+```
+
+Dedicated `tests/level_N_scenery.gd` checks exist for Levels 1–8. All ten have
+`tests/level_N_smoke.gd` gameplay checks. Shared scenery and mobile-rendering
+checks include Knossos and the Labyrinth; no level 9/10 scenery test file exists.
+
+## Repeat the probe
+
+Run the opt-in scene on desktop:
+
+```sh
+godot --path . res://scenes/debug/performance_probe.tscn -- --level=1 --seconds=20 --output=/tmp/theseus-performance.json
+```
+
+The JSON records the adapter, window and logical sizes, title/startup timing, level-ready and first-draw timing, average loop FPS, median/P95/P99/worst intervals, count of frames above 50 ms, and one-second memory/process/physics samples. The output directory must exist. Do not run other game builds or benchmarks concurrently.
+
+For a mobile or web export, use a temporary project copy: set its main scene to `res://scenes/debug/performance_probe.tscn` and remove `scenes/debug/*` from that copy's export exclusions. Normal exports deliberately exclude this scene. Export and install using the [mobile guide](mobile.md). The default exercise takes 20 seconds and writes `user://performance.json`; web also exposes the result as `window.theseusBenchmark` for browser developer tools. On iOS Simulator, retrieve the JSON from the app data container's `Documents` directory. On a debug Android APK, read it with `adb shell run-as com.theseus.adventure cat files/performance.json`. Restore the ordinary playable build after testing. Do not publish the benchmark scene as the game.
+
+Keep raw JSON, logs, captures, and temporary export copies outside the repository. Compare the same input exercise, renderer, dimensions, build mode, and artwork revision. Measure physical phones separately from software-rendered emulators.
 
 ## Historical measurements — November 23, 2026
 
@@ -61,25 +209,10 @@ These are Godot's allocator and texture counters, in MiB. Allocator peak covers 
 
 The packed borders add about 0.09 MiB to the texture counter for this level. Baking ships overlap pixels that previously existed only after loading: the probe PCK grew from 130.5 to 145.3 MiB across all five levels. This trades download/storage size for faster loading; it does not compress the original artwork.
 
-## Repeat the probe
+## Historical mobile rendering comparison
 
-Run the opt-in scene on desktop:
-
-```sh
-godot --path . res://scenes/debug/performance_probe.tscn -- --level=1 --seconds=20 --output=/tmp/theseus-performance.json
-```
-
-The JSON records the adapter, window and logical sizes, title/startup timing, level-ready and first-draw timing, average loop FPS, median/P95/P99/worst intervals, count of frames above 50 ms, and one-second memory/process/physics samples. The output directory must exist. Do not run other game builds or benchmarks concurrently.
-
-For a mobile or web export, use a temporary project copy: set its main scene to `res://scenes/debug/performance_probe.tscn` and remove `scenes/debug/*` from that copy's export exclusions. Normal exports deliberately exclude this scene. Export and install using the [mobile guide](mobile.md). The default exercise takes 20 seconds and writes `user://performance.json`; web also exposes the result as `window.theseusBenchmark` for browser developer tools. On iOS Simulator, retrieve the JSON from the app data container's `Documents` directory. On a debug Android APK, read it with `adb shell run-as com.theseus.adventure cat files/performance.json`. Restore the ordinary playable build after testing. Do not publish the benchmark scene as the game.
-
-Keep raw JSON, logs, captures, and temporary export copies outside the repository. Compare the same input exercise, renderer, dimensions, build mode, and artwork revision. Measure physical phones separately from software-rendered emulators.
-
-## Mobile rendering budget
-
-The second milestone adds `720`, `540`, and `preview` profiles. Physical Android/iOS devices and mobile web use a 1280×720 world target by default; 960×540 is the lower-cost option. Desktop retains its original native rendering. Detected simulators default to a separate 320×180 preview, including its UI. See [profile selection and preview commands](mobile.md#rendering-profiles).
-
-The phone profiles draw the existing shared `World2D` through a fixed-size `SubViewport` with a 320×180 2D override. The original root camera remains active, and its completed transform is copied before drawing. A presentation layer displays the result; HUD, menus, and touch controls stay on the native-resolution UI viewport. There is still a native-size composition pass. Source artwork, texture imports, world coordinates, scene ownership, physics, collisions, and attack timing are unchanged.
+These measurements predate the ten-level campaign. Their level, assets, and
+software-rendered emulator conditions must be retained when comparing results.
 
 ### Available-target comparison
 
@@ -102,32 +235,10 @@ Chrome remained at its approximately 60 FPS cap across all profiles. Software-re
 
 The benchmark now records `render_profile`, `world_target_pixels`, and `ui_target_pixels`. Native framebuffer dimensions exclude letterbox margins; physical window dimensions are recorded separately. The renderer regression compares the derived UI dimensions against an actual framebuffer readback. A separate five-second metadata check measured a 2144×1206 native gameplay framebuffer within the 2622×1206 window. The 720p and 540p targets reduce world pixel count by about 64% and 80% respectively; UI stays at 2144×1206. That check also confirmed automatic 720p selection for a touch-enabled Mac user agent, the iPadOS desktop-page case. The earlier comparison probe reported physical window dimensions for `native`; its FPS measurements remain valid, but that field should not be used to calculate the native world's pixel count.
 
-### Verification and remaining device checks
+## Historical texture-compression comparison
 
-The renderer check passed for all five levels at 720p, 540p, and preview resolution. It verifies actual texture sizes and screen-space markers in both the world target and final composition, unchanged root camera/zoom and scene ownership, identical movement/jump/sword animation histories against native rendering, resize/portrait-transition bounds, landscape safe-area fixtures, and title-button clicks through the presentation layer. Desktop and simultaneous-touch checks passed, including jump/sword and downward thrust, and the existing combat checks passed with the budget enabled. A small render-test capture and raw probe data stay outside the repository.
-
-HUD score, health, titles, messages, and controls were inspected at native UI resolution in the iOS Simulator. Messages wrap into the bottom strip between the left and right touch buttons, and the speed status sits above the buttons; both follow the safe area when the home-indicator inset reduces usable height. Android's input service reported both landscape rotations (1 and 3) with a 2400×1080 display; reverse-rotation screenshot capture was incomplete. Physical-device visual rotation, readability, sustained frame rate, and thermal behavior still require testing. The iOS Simulator must remain foregrounded during profiling; a backgrounded attempt was discarded.
-
-```sh
-# Renderer-backed framing and gameplay regression:
-godot --path . --script res://tests/mobile_rendering.gd --fixed-fps 60 -- --mobile-controls
-# Profile-specific interaction checks:
-godot --headless --path . --script res://tests/mobile_controls.gd --fixed-fps 60 -- --mobile-controls --mobile-render=720
-godot --headless --path . --script res://tests/mobile_controls.gd --fixed-fps 60 -- --mobile-controls --mobile-render=540
-# Reproduce a desktop rendering comparison:
-godot --path . res://scenes/debug/performance_probe.tscn -- --mobile-controls --mobile-render=720 --output=/tmp/theseus-720.json
-godot --path . res://scenes/debug/performance_probe.tscn -- --mobile-controls --mobile-render=540 --output=/tmp/theseus-540.json
-```
-
-## Texture memory budget
-
-Before the continuous Level 1 rebuild, the third milestone compressed **35 opaque background textures**: 25 panorama sheets, five baked overlap atlases, and five terrain tiles. Godot's Compatibility renderer imports standard-quality S3TC for desktop and ETC2 for mobile. Both variants are enabled in the Web export; the runtime selects a supported variant. High-quality BPTC/ASTC is not enabled because this renderer does not support that import mode. See Godot's [texture import documentation](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html) and [Web export requirements](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html).
-
-For that compression milestone, original panorama and terrain PNGs retained their dimensions and pixels. Overlap PNGs were regenerated with compression-block-aligned padding; the lossless seam-data masks are unchanged. Transparent props, every character sheet, fonts, UI, and other gameplay artwork remain lossless. The character trial covered all 17 sheets at preview, 540p, and 720p scales. S3TC introduced small detail changes. The ETC2 RGBA desktop fallback/readback comparison produced severe artifacts, although independent headless decoding preserved the source artwork. That readback comparison is inconclusive for normal GPU sampling. Character compression remains deferred pending direct-render transparency and detail review on physical mobile devices. The trial assets and captures are outside the repository.
-
-Only the five separate repeating stone tiles generate mipmaps, and all five geometry scripts explicitly select a mip-aware filter. At three/four output pixels per 16 source texels, the mip trial reduced RMS error against a lossless mip-filtered reference from 12.3–24.5 to 6.3–13.2 channel values out of 255 across all tiles. The reviewed captures preserve mortar lines while reducing undersampling noise. The ten render checks require at least a 20% error reduction. Mip levels add **1.26 MiB across all five compressed tiles**, about one third over their compressed base levels. Their standalone textures contain no neighboring atlas frames.
-
-At that milestone, panoramas, overlap atlases, seam masks, and character atlases had no mip chains. This avoided frame mixing and atlas-edge bleeding. The retired atlas regression compared compressed joins with decoded standalone strips. Current continuous landscapes, transparent scenery, UI, fonts, and character atlases also have no mip chains.
+The following package totals and mip-policy measurements describe the retired
+five-level artwork revision, not the current ten-level export.
 
 ### Historical memory and download comparison
 
@@ -153,175 +264,3 @@ The following probe exports use the same official non-threaded debug Web templat
 | Compressed, desktop + mobile variants (shipping preset) | 121.50 MiB | 158.00 MiB | 100.41 MiB |
 
 Shipping both variants adds **48.36 MiB** to the desktop-only PCK. The dual package is still about 13% smaller uncompressed and 35% smaller with estimated gzip than the lossless baseline. Both variants travel in the download; only the selected variant is needed as the GPU texture. Importing both variants does not mean loading both into GPU memory during play.
-
-Repeat validation after changing artwork or import settings:
-
-```sh
-godot --headless --path . --editor --import
-godot --path . --script res://tests/texture_budget.gd
-godot --path . --script res://tests/scenery_art.gd
-```
-
-`tests/texture_budget.gd` checks both imported format payloads, dimensions, protected lossless textures, the selective mip policy, Web variants and minified terrain. It explicitly loads the mobile variant for inspection on desktop; a warning about converting ETC2 to RGBA8 there reflects desktop hardware support, not the format selected by normal desktop gameplay. Add `-- --captures=/tmp/theseus-terrain` to keep the three-column terrain comparisons (lossless mip reference, compressed without mips, compressed with mips) outside the repository. The performance probe records `panorama_readback` after timing. Desktop tools can return compressed image data; [Web/mobile return a decoded RGBA image](https://github.com/godotengine/godot/blob/master/drivers/gles3/storage/texture_storage.cpp) even for compressed GPU textures. Use import payloads and GPU upload inspection to verify the runtime format on those targets.
-
-
-## Continuous Level 1 scenery
-
-Level 1 replaces its ten blended panoramas with one 2,172×724 painting, displayed at 768×256 world units with horizontal/vertical parallax. Thirteen complete transparent midground objects establish its route landmarks. Its five old sheets and seam bundle have been removed. Subsequent scenery milestones extended this architecture to all five levels.
-
-The new distant painting uses S3TC/ETC2, while the three cutout textures stay lossless. Grove and colonnade imports have a 1,024-pixel maximum dimension; the aqueduct retains its full width. The five stone terrain mip policies and mobile render budgets are unchanged. A five-second desktop Level 1 probe at the 720p budget reports **161.83 MiB** in the texture counter, versus 158.21 MiB before the rebuild: **3.62 MiB more** for the reusable transparent objects. These counters do not measure total process RSS or physical device VRAM residency. Older tables above refer to the previous artwork and package revision.
-
-The Level 1 scenery regression sweeps the entire camera route, checks all viewport corners through climbs and jumps, and verifies one unblended texture without UV resets or wraps. Full-route physics traversal, all five levels' render-profile framing, terrain import checks, and the then-remaining legacy-join comparisons passed. The updated [Level 1 guide](level_1.md) shows in-game captures of all five areas and the temple.
-
-The native iOS artwork preview also rendered the aqueduct at the 720p world budget, with a 2,144×1,206 UI framebuffer, one landscape, and thirteen landmarks. It used the Intel Simulator’s Apple Software Renderer, so this validates the native rendering path rather than physical-phone performance. The ordinary playable iOS app was restored afterward. A stock-template Android artwork probe APK exported successfully without the native AdMob plugin; the production Gradle/ads integration and physical Android display quality remain untested.
-
-
-## Continuous Level 2 scenery
-
-Level 2 now uses one 2,172×724 Aegean painting at 864×288 world units. It scrolls at 12% of horizontal camera travel and 25% of vertical travel, with enough overscan for the whole 0–140 vertical camera range. Fourteen complete transparent objects remain fixed to authored ledges: seven coastal outcrops, four quay fragments, and three Cyclopean gateways. This avoids moving a landmark's feet off a narrow landing during parallax. The five previous coastal sheets and their seam bundle have been removed.
-
-The sea uses S3TC/ETC2; the three cutouts remain lossless with a 1,024-pixel import cap. Existing stone mipmaps and mobile render budgets are unchanged. Paired Level 2 desktop load probes at the 720p world budget recorded a texture counter of **182.31 → 179.71 MiB** at first draw, a reduction of **2.60 MiB**. These are level-load allocation samples, not sustained FPS measurements, total process RSS, or physical-device residency measurements.
-
-The route regression still traverses the original course with 20 jumps in 51.8 simulated seconds. Continuous-scenery checks cover every camera position along the route, low shore, both climbs, summit jumps, descent, and all four viewport edges. Scene isolation, original ledge collisions, paused temple entry, all five levels' mobile render-profile framing, import policies, and the 27 remaining legacy joins passed. The remaining joins and baker have since been removed in the Levels 3–5 rebuild. The [Level 2 guide](level_2.md) includes refreshed in-game views of the five areas and the temple.
-
-The native iOS summit preview rendered one landscape and fourteen landmarks at the 720p world budget, with visible touch controls and a 2,144×1,206 UI framebuffer. It used the Intel Simulator’s Apple Software Renderer and does not establish physical-phone speed or quality. The ordinary playable iOS app was restored afterward. A stock-template Android artwork probe APK exported successfully with native ads excluded; production Gradle/AdMob integration and physical Android display quality remain untested.
-
-
-## Scenery ground contacts
-
-All six level renderers use `scenes/levels/scenery_grounding.gd` for their floor-standing scenery. Its anchors record the painted base row at 50% alpha in each source image, allowing for transparent margins and import resizing. Placement overlaps the terrain by one world pixel so bilinear filtering does not expose a distant-background strip below the roots or stone bases. The Level 1 olive grove previously floated about 3.5 world pixels above the floor; the corrected sample places its painted base about 0.95 pixels into the ground. Source images, texture formats, mipmaps, camera/parallax behavior, and collision shapes are unchanged.
-
-The rule covers Level 1 trees, colonnades, aqueduct and waystones; Level 2 outcrops, quays, gateways and waystones; Level 3 amphorae, workshops and stoas; Level 4 Trojan horse, bastions, gateways and retaining walls; Level 5 groves, walls and outcrops; Level 6 temple ruins, outcrops and colonnades; Level 7 obelisks and pylon gateways; Level 8 wave walls, statues, arches and colonnades; and Level 5–6 broken columns. Waystones use the local authored surface height, including raised terraces. Anchors are stored with the scenery code; update them when the painted base in an asset changes. Gameplay performs no image readback or alpha search.
-
-```sh
-godot --path . --script res://tests/scenery_grounding.gd
-```
-
-The regression independently finds solid painted rows in imported textures and samples actual rendered contact pixels at 1×, 3×, 4× and 5× world scale (preview, 540p, 720p and desktop). Its negative control reproduces the original floating-tree placement and requires the same pixel check to reject it. It also checks actual Level 1–6 landmark bases as the camera moves through climbs and the full route. The existing five-level scenery and mobile-framing checks cover unchanged terrain, gates, camera ownership and render targets.
-
-The native iOS preview independently read the grove’s imported alpha and measured its painted base 0.95 world pixels inside the floor at the 720p budget, with touch controls visible. It used the Intel Simulator’s software renderer; physical-device performance was not measured. The normal playable iOS app was restored. A stock-template Android probe APK exported successfully without native ads; production Gradle/AdMob integration and physical Android display quality remain untested. Refreshed guide screenshots show all five levels, and the temple-entry animation retains the corrected background contact.
-
-## Continuous Levels 3–5 scenery
-
-The remaining city, mountain, and gorge paintings now use the same continuous
-architecture. The guides include refreshed in-game captures:
-[city](level_3.md), [mountains](level_5.md), and [gorge](level_6.md).
-Full-route coverage checks include climbs, summit landings, pit bottoms, and
-both optional bull ledges. Existing collision, spike recess, one-way ledge,
-and Hydra gate assertions remain in the scenery checks. The ground-contact
-regression includes all four new transparent assets at preview, 540p, 720p,
-and desktop scales, and moving-camera placements across all five levels.
-
-All three rebuilt levels passed native iOS artwork capture at both the simulator
-preview profile and the 1280×720 world budget. The 720p captures used a
-2,144×1,206 UI framebuffer with visible touch controls and one landscape per
-level. The Intel Simulator used Apple Software Renderer, so this establishes
-native artwork rendering, not physical-phone performance. The ordinary playable
-app was restored afterward. A stock-template Android artwork APK exported
-successfully with native ads excluded; production Gradle/AdMob integration and
-physical Android display quality were not validated. Desktop rendered checks
-also passed for all five camera profiles, protected texture imports, terrain
-mip sampling, painted ground contacts, and removed checkpoint triggers. Level 3–5 gameplay
-regressions retained full-route traversal, spike escape/recovery, bull riding,
-and the Hydra's three-head gate requirement.
-
-## Atlantis play-test build
-
-[Level 8](level_8.md) uses the same continuous scenery and render budgets as
-the previous levels. Five wave walls and four bronze statues join four reused
-arches/colonnades; all bases are grounded. Low-tide canal puddles draw small translucent rectangles and short wave lines.
-The cycling tide adds water strips clipped to visible open terrain, ripples,
-and sparse bubbles. It uses no extra viewport, full-screen refraction shader,
-reflection pass, image readback, or background seam work.
-The existing city masonry supplies the mipmapped terrain. Both Merfolk sheets
-remain lossless and fit within the mobile GPU size limit.
-
-Before the cycling-tide change, the native iOS Atlantis probe (then Level 6) rendered the harbor guard, Reefblade landing, and
-shallow canal at the 1280×720 world budget, with a 2,144×1,206 UI framebuffer
-and visible touch controls. Both distinct Merfolk atlases loaded correctly.
-The Intel Simulator used Apple Software Renderer; this is an artwork/path
-check, not a physical-phone performance result. The ordinary playable campaign
-app was restored afterward. A stock-template Android APK starts directly in
-Atlantis (then Level 6) for play testing; native ads were excluded from that temporary build.
-Production Gradle/AdMob integration and physical Android display quality were
-not validated. Desktop checks cover all six render-profile camera views and
-protected texture imports; route and combat checks cover real duck/sword and
-full touch-jump counters. No sustained performance benchmark was run for this
-level.
-
-## Cycling Atlantis tides
-
-The tide uses one 26-second physics-clock cycle: 4 seconds low, 8 filling,
-6 high, and 8 draining. Water is drawn only in visible open terrain with
-translucent strips, surface ripples, and sparse bubbles. The phase meter lives
-in the existing HUD safe area. There are no new textures, render targets,
-full-screen refraction shaders, or image readbacks in gameplay.
-
-The native iOS probe confirmed the 1280×720 world budget with a 2,144×1,206 UI
-framebuffer and visible touch controls. At the lower causeway, Theseus's speed
-was 90 dry and 63 submerged. At the high palace terrace it was 72, reflecting
-shallower immersion. Merfolk stayed at their then-Level 6 speeds throughout:
-27.55 for trident guards and 31.79 for Reefblades. The phase meter remained
-inside its HUD area. This used the Intel Simulator's Apple Software Renderer;
-it is not a physical-phone performance measurement. The normal campaign app
-was restored afterward. The Android stock-template play-test APK exported
-successfully with native ads excluded; production Gradle/AdMob integration
-and physical Android display quality remain untested.
-
-Desktop regressions confirm identical underwater movement and sword-frame
-histories at native, preview, 540p, and 720p settings. The tide suite verifies
-all 15 climbs and both canal jumps in both directions at maximum water,
-player-only drag, wine composition, unchanged jump height and sword timing,
-pause, replay, entrance retries, and isolation from earlier levels. The full
-cycling-tide route clears in about 59.5 simulated seconds with 17 jumps and
-combat isolated. These checks do not measure human combat difficulty or
-sustained GPU performance.
-
-## Final labyrinth lighting
-
-[Level 10](level_10.md) uses one continuous GPU-compressed interior painting, a
-lossless eight-pose Minotaur atlas, and a lossless four-frame torch atlas. Nearby
-torches share one 128×128 radial light texture and disable shadows; distant
-torches hide their lights. Cool ambient modulation affects the world, leaving
-HUD and touch controls readable. The existing mobile render budgets and desktop
-quality settings apply. No runtime image readbacks or seam processing are used.
-
-## Egyptian desert and campaign numbering
-
-[The Pyramid Road](level_7.md) is Level 7, Atlantis is Level 8, [Knossos](level_9.md) is Level 9,
-and the Minotaur Labyrinth is Level 10. Egypt uses one 2,172×724 GPU-compressed desert
-landscape, a lossless 1,024×1,536 obelisk and a lossless 1,536×1,024 pylon
-gateway. Six obelisks and four gateways share those textures and remain fixed
-to the authored sandstone landings; only the distant landscape uses parallax.
-The level reuses existing soldiers, terrain material, player physics, touch
-controls and render profiles. It adds no water or dynamic lighting pass.
-
-The historical Atlantis performance measurements above predate this insertion
-and used Level 6 enemy tuning. Atlantis now receives the shared Level 8 curve.
-No new native iOS/Android performance measurements are claimed for Egypt or
-the renumbered campaign. Campaign-wide renderer, grounding and countdown checks
-include all ten levels.
-
-## Longer level approaches
-
-All eight routes are now 5,760 world units long, a 20% extension. A new
-960-unit section precedes each original final area, adding three encounters per
-level. Existing final arenas and their encounters move together. Horizontal
-background parallax slows to keep each original, unstretched painting over the
-full camera range. Levels 1–7 add two reused complete scenery objects each.
-
-`tests/scenery_art.gd` checks every route from entrance to exit at floor height,
-jump headroom and the bottom camera limit. `tests/music_loops.gd` decodes each
-MP3 through its ending and verifies playback continues at the configured loop
-offset. The current countdown is 2:00. The render budgets were unchanged by the route extension. Earlier traversal
-and performance measurements in this document describe the shorter routes.
-
-## Troy’s fortifications
-
-[Troy](level_4.md) is Level 4. The mountain, gorge, Egypt, Atlantis and final
-labyrinth are now Levels 5–9. Troy uses one GPU-compressed continuous fortress
-painting, lossless transparent bastion and Trojan horse cutouts, and reused Cyclopean gateways and
-retaining walls. Its panorama covers the full 5,760-unit route with slow
-parallax; grounded props and solid stone terraces use the existing rendering
-profiles. It adds no shaders, water or dynamic lights. Music loads on entry
-and loops from the beginning. Native device performance needs separate checks.

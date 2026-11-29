@@ -88,7 +88,7 @@ The shaft flies 40 pixels above the thrower's feet and stops before raised
 terrain can take away duck clearance.
 
 Duck remains available, but the route does not require crouch-walking. First-clear
-pacing is intended to be under the **3-minute limit** with combat and exploration;
+pacing is intended to be under the **two-minute limit** with combat and exploration;
 this is a design target for human playtesting. The automated combat-free route
 takes approximately **63 simulated seconds** and uses 17 jumps.
 
@@ -116,8 +116,8 @@ Session progress is held in memory; high scores are saved separately on disk.
 
 - The temple gate remains physically closed until its guard is defeated. Reaching
   the open temple pauses combat while Theseus walks up the steps and fades into
-  the doorway. The level-clear screen appears after he has entered, showing
-  score, defeated count, and time, with Continue to Level 2, Replay Level, and
+  the doorway. After he has entered and any ready mobile ad has closed, results
+  show score, defeated count, and time, with Continue to Level 2, Replay Level, and
   Return to Title buttons. Entering [Level 2](level_2.md) starts a fresh countdown.
 - The score carries into each next level. Replay Level restarts from the score
   Theseus entered the level with; only New Game resets it to 0.
@@ -125,6 +125,10 @@ Session progress is held in memory; high scores are saved separately on disk.
 ![Theseus entering the temple before the level-clear screen](temple_entry_preview.gif)
 
 ## Editing and validation
+
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`.
 
 `scenes/levels/level_1_layout.gd` contains the route, terraces, enemy patrols,
 pickup positions, time limit, and tutorial prompts. `level_1_geometry.gd`
@@ -141,13 +145,14 @@ created from their existing reusable scenes at runtime.
 Play the level directly:
 
 ```sh
-godot --path . --scene res://scenes/levels/level_1.tscn
+tools/play_level.sh 1
+tools/play_mobile.sh 1
 ```
 
 Run the integration checks:
 
 ```sh
-godot --headless --path . --import
+godot --headless --path . --editor --import
 godot --headless --path . --script res://tests/level_1_smoke.gd --fixed-fps 60
 godot --headless --path . --script res://tests/level_1_scenery.gd --fixed-fps 60
 godot --headless --path . --script res://tests/player_combat.gd --fixed-fps 60
@@ -167,9 +172,9 @@ terrace collisions, the open facade during paused temple entry, and camera and
 renderer isolation from Levels 2–5. The route test also checks vertical camera
 travel during actual movement and jumping.
 
-## Extended approach
+## Route length and music
 
-The route is 20% longer: 5,760 world units with a new Sacred Grove section
-at X=3840–4799 before the final area. Three additional enemies occupy that
-space. The countdown is 2:00, and existing music keeps looping at its
-configured offset. Background camera coverage includes the full extended route.
+The route spans 5,760 world units across six 960-unit areas. Music starts and
+loops at the configured offset: Ancient Greek Inspired Folk, from 0:00.
+The source recording is unchanged; replaying the same level keeps the track
+playing. See the [music credits](../README.md#credits).

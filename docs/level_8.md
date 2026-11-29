@@ -255,7 +255,11 @@ atlases, transparent props, fonts, and UI stay lossless. New scenery cutouts
 have a 1,024-pixel import cap. Terrain reuses the existing city masonry and its
 mipmaps. The 720p/540p phone profiles and simulator preview are unchanged.
 
-## Play testing and validation
+## Play testing
+
+Run from the repository root. The play-test launchers import changed assets;
+before running test scripts directly, run
+`godot --headless --path . --editor --import`. and validation
 
 ```sh
 tools/play_level.sh 8
@@ -284,7 +288,7 @@ extremes, checks every terrace and canal cut, and leaves openings unobscured.
 Shared scenery, texture, and mobile checks include all ten levels.
 
 Human play testing should assess whether the first trident clearly teaches
-Duck, the blade telegraph gives enough time to jump, and the two-flask pacing
+Duck, the blade telegraph gives enough time to jump, and the one-flask pacing
 feels fair. Keep Intel Simulator software-rendering results separate from
 physical-phone performance.
 
@@ -297,9 +301,9 @@ jump-to-sword thumb transition at high tide. The rendered profile
 check also compares underwater movement and sword histories at native, preview,
 540p, and 720p settings.
 
-## Extended approach
+## Route length and music
 
-The route is 20% longer: 5,760 world units with a new Outer Ring Causeway section
-at X=3840–4799 before the final area. Three additional enemies occupy that
-space. The countdown is 2:00, and existing music keeps looping at its
-configured offset. Background camera coverage includes the full extended route.
+The route spans 5,760 world units across six 960-unit areas. Music starts and
+loops at the configured offset: Ancient Egypt Historical Epic, from 0:00.
+The source recording is unchanged; replaying the same level keeps the track
+playing. See the [music credits](../README.md#credits).
