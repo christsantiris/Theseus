@@ -241,11 +241,11 @@ configuration tracks. Resolve that specific field against SDK behavior before
 publishing; do not guess either Yes or No or add an ATT prompt merely to match
 the generic manifest.
 
-To inspect the exact build in Xcode: **Window → Organizer → Archives**, select
-the release archive, then use **Generate Privacy Report** from its context menu
-when available. Compare that report and the SDK declarations with the actual
-configuration. [Apple's privacy definitions](https://developer.apple.com/app-store/app-privacy-details/)
-explain the questions.
+To inspect the exact build in Xcode: **Window → Organizer → Archives**,
+Control-click the release archive and choose **Generate Privacy Report**.
+Save the report and open it in Preview. Compare it and the SDK declarations
+with the actual configuration. See [Apple's report instructions](https://developer.apple.com/documentation/BundleResources/describing-data-use-in-privacy-manifests)
+and [privacy definitions](https://developer.apple.com/app-store/app-privacy-details/).
 
 5. Once the answers are verified, inspect **Product Page Preview**.
 6. Click **Publish** at the top right, then **Publish** in the confirmation dialog.
@@ -279,7 +279,7 @@ Expected result: the privacy page shows your saved declarations instead of
 | Cartoon or Fantasy Violence | Repeated mythological combat is central; select the frequent category if classifying those fights as fantasy violence |
 | Realistic Violence | Compare Apple's examples with the cinematic human-soldier sword fights; lack of blood alone does not establish None |
 | Guns or Other Weapons | Present repeatedly: swords, javelins, spears and other weapons |
-| Alcohol, Tobacco, or Drug Use or References | The stolen-wine pickup is an alcohol reference; include it rather than answering None |
+| Alcohol, Tobacco, or Drug Use or References | None — the pickup is a generic speed potion, with no alcohol content |
 | Horror/Fear Themes | Review Hades and monster scenes against Apple's examples |
 | Prolonged Graphic or Sadistic Realistic Violence | None for the current bloodless, non-gory presentation |
 | Contests | Consider Apple's definition against the local top-five scores; there are no online tournaments |
@@ -412,12 +412,13 @@ Expected result: **Waiting for Review**, then **In Review** when Apple starts.
 
 ### 10. Publish after approval and connect AdMob
 
-1. If using manual release, open the approved version in App Store Connect and use its **Release This Version** control. Wait for the public listing to become downloadable.
+1. If using manual release, open the version marked **Pending Developer Release** in App Store Connect. Click **Release This Version → Confirm**. Wait for the public listing to become downloadable.
 2. In AdMob, open the existing **Theseus — iOS** app, choose **Add store**, find the public App Store listing, and link it. Do not create a duplicate AdMob app.
 3. Copy the personalized `app-ads.txt` snippet from AdMob and publish it at your developer website's root. Confirm the App Store listing's **Marketing URL** points to that website.
 4. Return to AdMob and check `app-ads.txt` verification and app-readiness status. Limited ad serving can continue until Google completes its separate review.
 
-[Google's app-ads.txt instructions](https://support.google.com/admob/answer/9363762)
+[Apple's manual-release controls](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option/),
+[Google's app-ads.txt instructions](https://support.google.com/admob/answer/9363762),
 and [app readiness instructions](https://support.google.com/admob/answer/10564477).
 
 ## Ads

@@ -32,7 +32,7 @@ space above the terrain so stone lips and canal openings stay clear.
 Drag starts after eight units of immersion and reaches its maximum at 32 units.
 Theseus moves at 90 units/second on dry ground and 63 in deep water. Jumping
 out of the water restores speed immediately. Jump height, gravity, sword hit
-frames, and attack duration stay unchanged. Wine's 35% speed bonus still applies
+frames, and attack duration stay unchanged. A speed potion's 35% speed bonus still applies
 once on top of the water multiplier.
 
 Higher ground gives partial relief during high tide. Players can press through
@@ -294,7 +294,7 @@ physical-phone performance.
 
 The tide regression checks the actual spawned enemies' Level 8 tuning, the
 half-tide thresholds, pursuit and lunge timing, and dry and wet player
-travel, higher-ground relief, wine composition, identical jump height and sword
+travel, higher-ground relief, combined potion and water modifiers, identical jump height and sword
 frames, all eighteen climbs and both canal jumps at maximum flood, pause,
 entrance retry, replay, and other-level isolation. Touch checks cover a
 jump-to-sword thumb transition at high tide. The rendered profile

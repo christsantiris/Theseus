@@ -48,7 +48,7 @@ warn before the flames rise. Cross after a burst ends.
 | Fresco | 4528–4608 | 2.0 / 0.8 / 2.1 |
 
 All pits have real recessed floors at rim y=280. Jump from the lip while
-moving to cross; no wine boost is required. Falling costs one health and
+moving to cross; no speed-potion boost is required. Falling costs one health and
 leaves Theseus in the pit. Move toward a wall, then jump out.
 
 | Pit | Left X | Width / depth |

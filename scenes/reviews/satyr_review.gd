@@ -35,7 +35,7 @@ func _ready() -> void:
 	player.health_changed.connect(hud.set_health)
 	player.speed_boost_changed.connect(hud.set_speed_boost)
 	satyr.defeated.connect(_on_defeated)
-	hud.show_message("Bounce on Satyr. Wine boosts speed for 6 seconds.", 7.0)
+	hud.show_message("Bounce on Satyr. Speed potions boost speed for 6 seconds.", 7.0)
 	_build_review_ui()
 	queue_redraw()
 
@@ -54,7 +54,7 @@ func _build_review_ui() -> void:
 	var ui := $ReviewUI
 	_button(ui, "Reset", Vector2(8, 21), _on_reset)
 	_button(ui, "Pose gallery", Vector2(62, 21), _toggle_gallery)
-	_button(ui, "Wine", Vector2(8, 38), _spawn_wine)
+	_button(ui, "Speed Potion", Vector2(8, 38), _spawn_wine)
 	phase_label = _label(ui, "", Vector2(204, 24), 8)
 	gallery = Control.new()
 	gallery.name = "PoseGallery"

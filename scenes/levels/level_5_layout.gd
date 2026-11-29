@@ -103,7 +103,7 @@ const TIMING_OBSTACLE := {
 
 const TIPS := [
 	{"x": 80, "end": 288, "text": "Jump spike pits. Hold jump to climb out."},
-	{"x": 480, "end": 704, "text": "Bounce on Satyrs. Wine briefly boosts speed."},
+	{"x": 480, "end": 704, "text": "Bounce on Satyrs. Speed potions briefly boost speed."},
 	{"x": 736, "end": 960, "text": "Jump or sword boulders; counter during reload."},
 	{"x": 1280, "end": 1472, "text": "Spikes cost health. Keep moving and jump out."},
 	{"x": 1890, "end": 2016, "text": "Dust ahead. Wait for both rocks to land."},

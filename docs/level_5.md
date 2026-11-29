@@ -46,7 +46,7 @@ Two rockfalls guard the approach to the Mountain Gardens (x=2016–2096) and the
 
 Four genuine recesses interrupt the terrain. The first is 32 pixels wide; the
 other three are 40 pixels wide. All are 24 pixels deep. A normal held jump at
-the base speed crosses each pit; stolen wine is optional. Take off near the
+the base speed crosses each pit; a speed potion is optional. Take off near the
 bright stone lip and keep moving across the gap.
 
 Falling onto a pit's bed costs **one health bar**. The player stays in the pit:
@@ -80,7 +80,7 @@ the poses or fight one with `godot --path . res://scenes/reviews/cyclops_review.
 
 Satyrs also use eight cinematic poses for breathing, hop preparation, rising
 and falling hops, horn windup, charge, and recovery. Their collision shapes,
-horn reach, safe bounce, and wine drops are unchanged. Review them with
+horn reach, safe bounce, and speed-potion drops are unchanged. Review them with
 `godot --path . res://scenes/reviews/satyr_review.tscn`.
 
 | Enemy | Count | Health / score | Counter |
@@ -95,7 +95,7 @@ behind it or retreating avoids the front-only impact. The windup and recovery
 are safe for sword counters; pause freezes the whole attack. A committed
 throw still finishes normally, and its long reload remains a safe opening.
 
-The nineteen enemies award a maximum combat score of 2,525. Satyrs have a 35% chance to drop stolen wine,
+The nineteen enemies award a maximum combat score of 2,525. Satyrs have a 35% chance to drop a speed potion,
 which grants six seconds of 35% faster movement with a visible timer. Another
 pickup refreshes the duration without stacking speed. The level's required
 jumps all work without it. Five health flasks restore two bars each.
@@ -133,7 +133,7 @@ godot --headless --path . --script res://tests/level_5_scenery.gd --fixed-fps 60
 ```
 
 The pit suite tests all four jumps and escapes in both directions, actual fall
-damage, no automatic ejection, repeated-hit grace, pause, wine-assisted jumping,
+damage, no automatic ejection, repeated-hit grace, pause, potion-assisted jumping,
 and unsafe Satyr landing rejection. The level suite checks Level 4→5, entrance
 retries, actual death/reload including fatal spike damage, enemy and
 pickup placement, Cyclops engagement, the debug launcher, level score rollback, camera scrolling, temple entry, replay, and New Game.
