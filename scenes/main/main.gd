@@ -6,12 +6,19 @@ const TheseusArt := preload("res://scenes/player/theseus_art.gd")
 @onready var title_screen: Control = $UI/TitleScreen
 @onready var controls_screen: Control = $UI/ControlsScreen
 @onready var menu: PanelContainer = $UI/TitleScreen/Menu
-@onready var new_game_button: Button = $UI/TitleScreen/Menu/Content/NewGame
-@onready var load_button: Button = $UI/TitleScreen/Menu/Content/Load
-@onready var controls_button: Button = $UI/TitleScreen/Menu/Content/Controls
-@onready var sound_button: Button = $UI/TitleScreen/Menu/Content/Sound
+@onready var options_row: HBoxContainer = $UI/TitleScreen/Menu/Content/OptionsRow
+@onready var new_game_button: Button = $UI/TitleScreen/Menu/Content/PlayRow/NewGame
+@onready var load_button: Button = $UI/TitleScreen/Menu/Content/PlayRow/Load
+@onready var controls_button: Button = $UI/TitleScreen/Menu/Content/OptionsRow/Controls
+@onready var sound_button: Button = $UI/TitleScreen/Menu/Content/OptionsRow/Sound
 @onready var hint: Label = $UI/TitleScreen/Menu/Content/Hint
 var privacy_button: Button
+var share_button: Button
+var _share_sheet: Object
+
+const SHARE_SHEET_CLASS := "ShareSheet"
+const SHARE_TEXT := "Play Theseus, a retro adventure through ancient Greece."
+const SHARE_URL := "https://theseus-adventure.web.app"
 
 
 func _ready() -> void:
@@ -33,10 +40,23 @@ func _ready() -> void:
 	privacy_button.text = "Privacy Choices"
 	privacy_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	privacy_button.pressed.connect(LevelAds.show_privacy_options)
-	controls_button.add_sibling(privacy_button)
-	for button in [new_game_button, load_button, controls_button, sound_button, privacy_button]:
+	options_row.add_sibling(privacy_button)
+	share_button = Button.new()
+	share_button.name = "Share"
+	share_button.text = "Share"
+	share_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	share_button.pressed.connect(_on_share_pressed)
+	# Only the iOS share sheet extension is available so far.
+	share_button.visible = ClassDB.class_exists(SHARE_SHEET_CLASS)
+	options_row.add_sibling(share_button)
+	for button in [new_game_button, load_button, controls_button, sound_button, share_button, privacy_button]:
 		ThemeHelpers.style_button(button, 8)
-		button.custom_minimum_size = Vector2(96, 16)
+	new_game_button.custom_minimum_size = Vector2(54, 16)
+	load_button.custom_minimum_size = Vector2(54, 16)
+	controls_button.custom_minimum_size = Vector2(54, 16)
+	sound_button.custom_minimum_size = Vector2(54, 16)
+	share_button.custom_minimum_size = Vector2(112, 16)
+	privacy_button.custom_minimum_size = Vector2(112, 16)
 	SoundSettings.bind_button(sound_button)
 	LevelAds.consent_changed.connect(_update_privacy_button)
 	_update_privacy_button()
@@ -44,9 +64,28 @@ func _ready() -> void:
 	_show_title()
 
 
+func _exit_tree() -> void:
+	if is_instance_valid(_share_sheet):
+		_share_sheet.free()
+		_share_sheet = null
+
+
 func _update_privacy_button() -> void:
 	privacy_button.visible = LevelAds.privacy_options_required()
 	_fit_menu()
+
+
+func _on_share_pressed() -> void:
+	if not ClassDB.class_exists(SHARE_SHEET_CLASS):
+		return
+	if _share_sheet == null:
+		_share_sheet = ClassDB.instantiate(SHARE_SHEET_CLASS)
+	if _share_sheet == null:
+		return
+	# The iPad popover points at the button, in window pixels.
+	var to_window := get_viewport().get_screen_transform() * share_button.get_global_transform_with_canvas()
+	var anchor := Rect2(to_window.origin, share_button.size * to_window.get_scale())
+	_share_sheet.call("share", SHARE_TEXT, SHARE_URL, anchor)
 
 
 func _on_new_game_pressed() -> void:

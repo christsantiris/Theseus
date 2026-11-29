@@ -20,6 +20,18 @@ GODOT="${GODOT:-godot}"
 command -v python3 >/dev/null
 command -v xcrun >/dev/null
 mkdir -p "$ROOT/builds/ios"
+
+# The share sheet extension has only iOS libraries, so other platforms would fail
+# to load it. Register it just for this export, then remove it and rescan so the
+# editor's extension list forgets it. During the export the editor itself may
+# print "No GDExtension library found ... macos" for it; that is expected.
+SHARE_EXTENSION="$ROOT/addons/ios_share/ios_share.gdextension"
+remove_share_extension() {
+  rm -f "$SHARE_EXTENSION" "$SHARE_EXTENSION.uid"
+  "$GODOT" --headless --path "$ROOT" --editor --quit >/dev/null 2>&1 || true
+}
+trap remove_share_extension EXIT
+cp "$ROOT/native/ios_share/ios_share.gdextension" "$SHARE_EXTENSION"
 "$GODOT" --headless --path "$ROOT" --export-$MODE iOS "$ROOT/builds/ios/Theseus.zip"
 
 # Godot writes ARM64-only project settings. Its simulator framework metadata can

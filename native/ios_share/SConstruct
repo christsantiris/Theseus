@@ -1,0 +1,25 @@
+#!/usr/bin/env python
+# Builds the iOS share sheet GDExtension. Run through tools/build_ios_share.sh,
+# which fetches the pinned godot-cpp and packages the xcframeworks.
+import os
+
+godot_cpp = ARGUMENTS.get("godot_cpp", os.environ.get("GODOT_CPP", ""))
+if not godot_cpp:
+    raise SystemExit("Pass godot_cpp=/path/to/godot-cpp")
+
+env = SConscript(os.path.join(godot_cpp, "SConstruct"), {"api_version": "4.7"})
+if env["platform"] != "ios":
+    raise SystemExit("The share sheet extension only builds for platform=ios.")
+
+env = env.Clone()
+env.Append(CPPPATH=["src/"])
+env.Append(CCFLAGS=["-fobjc-arc"])
+env.Append(LINKFLAGS=["-framework", "UIKit"])
+
+suffix = ".simulator" if env["ios_simulator"] else ""
+library = env.StaticLibrary(
+    "build/libios_share.ios.{}{}.a".format(env["target"], suffix),
+    source=["src/register_types.cpp", "src/share_sheet.mm"],
+)
+env.NoCache(library)
+Default(library)

@@ -1,0 +1,12 @@
+; iOS share sheet. Source: native/ios_share; rebuild with tools/build_ios_share.sh.
+; tools/export_ios.sh copies this file into addons/ios_share/ for the export only.
+; iOS only for now: elsewhere the Share button stays hidden.
+[configuration]
+
+entry_symbol = "ios_share_library_init"
+compatibility_minimum = "4.7"
+
+[libraries]
+
+ios.debug = "res://addons/ios_share/bin/libios_share.ios.template_debug.xcframework"
+ios.release = "res://addons/ios_share/bin/libios_share.ios.template_release.xcframework"

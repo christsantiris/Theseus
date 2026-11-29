@@ -137,6 +137,12 @@ open builds/ios/Theseus.xcodeproj
 
 In Xcode, choose the **Theseus** scheme and an **iPhone Simulator** run destination, then press **Command-R**. If no simulator is available, install an iOS Simulator runtime through **Xcode → Settings → Components**. The game's Compatibility renderer and the exported simulator library support this path; no manual architecture edits are needed after running `tools/export_ios.sh`.
 
+### Share button
+
+On iOS, the title menu has a **Share** button. It opens the iOS share sheet with a short message and a link to `https://theseus-adventure.web.app`. Players can then send it through Messages, Mail, AirDrop, or an installed app such as X or Facebook. On iPad, the sheet appears as a popover pointing at the button. Sharing earns no reward, and the game does not record whether the player shared. Other platforms don't have this extension, so the button stays hidden there.
+
+The sheet comes from a small GDExtension. Its source is in `native/ios_share/`, which a `.gdignore` hides from Godot, and `addons/ios_share/bin/` holds the prebuilt debug and release xcframeworks. The extension has no libraries for other platforms, so loading it anywhere else would print errors. `tools/export_ios.sh` therefore copies its `ios_share.gdextension` into `addons/ios_share/` only for the export. Afterward it removes the copy and rescans, so the editor and desktop runs never load it. A manual iOS export from the editor leaves out the Share button. After changing the native source, rebuild them with `tools/build_ios_share.sh`. The script needs Xcode's command-line tools, git and Python 3. It fetches a pinned godot-cpp, installs SCons into the ignored `builds/native/` directory, and builds device and simulator slices.
+
 On this Intel Mac, profiling showed the iOS Simulator's OpenGL renderer rasterizing on the CPU. Detected simulators therefore use the separate 320×180 `preview` profile, including the UI, and scale it to the simulated display. This preview is visibly lower resolution and can still run below the game's target frame rate. Phone profiles use a fixed world budget with native-resolution UI. Use the desktop preview commands above for smoother quality comparisons, and test on a physical phone to assess mobile graphics performance.
 
 ## App Store release
@@ -401,7 +407,7 @@ Do not repeatedly upload the same build number. [Apple's upload instructions](ht
 4. Under **App Review Information**, uncheck **Sign-in required** because there is no player login. Enter your real review contact name, email and phone number.
 5. In **Notes**, suggested factual text is:
 
-> Theseus is a ten-level, single-player side-scrolling game. No player account is required. On iOS, a ready interstitial may appear after completing Levels 1–9, before results; unavailable ads are skipped. No interstitial appears on death or final victory. Privacy Choices appears when Google's UMP reports it is required.
+> Theseus is a ten-level, single-player side-scrolling game. No player account is required. On iOS, a ready interstitial may appear after completing Levels 1–9, before results; unavailable ads are skipped. No interstitial appears on death or final victory. Privacy Choices appears when Google's UMP reports it is required. The Share button on the title screen opens the iOS share sheet with a link to the game's website. Sharing is optional and unlocks no rewards.
 
 6. Under **App Store Version Release**, choose **Manually release this version** if you want to control launch after approval.
 7. Click **Save**, then **Add for Review** at the top right. Resolve any red field errors and repeat.

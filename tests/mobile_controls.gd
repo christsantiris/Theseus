@@ -174,11 +174,22 @@ func _run() -> void:
 	_expect(_all_released() and not controls.buttons.jump.visible, "Title has no gameplay controls")
 	_expect(not current_scene.privacy_button.visible, "Privacy Choices stays hidden where consent does not apply")
 	_check_button_bounds(current_scene)
-	# Players in consent regions see a fourth title button; it must still fit.
+	_expect(root.get_visible_rect().encloses(current_scene.menu.get_global_rect()), "Title menu fits viewport")
+	# Players in consent regions see Privacy Choices; it must still fit.
 	current_scene.privacy_button.show()
 	await _frames()
 	_check_button_bounds(current_scene)
+	_expect(root.get_visible_rect().encloses(current_scene.menu.get_global_rect()), "Title menu with Privacy Choices fits viewport")
+	# On iOS the Share button joins the menu; it must fit beside Privacy Choices.
+	_expect(current_scene.share_button.visible == ClassDB.class_exists("ShareSheet"), "Share appears only where the share sheet extension loads")
+	if not ClassDB.class_exists("ShareSheet"):
+		current_scene._on_share_pressed()
+	current_scene.share_button.show()
+	await _frames()
+	_check_button_bounds(current_scene)
+	_expect(root.get_visible_rect().encloses(current_scene.menu.get_global_rect()), "Title menu with Share and Privacy Choices fits viewport")
 	current_scene.privacy_button.hide()
+	current_scene.share_button.hide()
 	await _frames()
 	current_scene._on_controls_pressed()
 	await _frames()

@@ -38,9 +38,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -58.0
+offset_left = -62.0
 offset_top = -150.0
-offset_right = 58.0
+offset_right = 62.0
 offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -68,22 +68,32 @@ theme_type_variation = &"CarvedLabel"
 text = "of Athens"
 horizontal_alignment = 1
 
-[node name="NewGame" type="Button" parent="UI/TitleScreen/Menu/Content"]
+[node name="PlayRow" type="HBoxContainer" parent="UI/TitleScreen/Menu/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 4
+
+[node name="NewGame" type="Button" parent="UI/TitleScreen/Menu/Content/PlayRow"]
 layout_mode = 2
 size_flags_horizontal = 4
 text = "New Game"
 
-[node name="Load" type="Button" parent="UI/TitleScreen/Menu/Content"]
+[node name="Load" type="Button" parent="UI/TitleScreen/Menu/Content/PlayRow"]
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Load"
 
-[node name="Controls" type="Button" parent="UI/TitleScreen/Menu/Content"]
+[node name="OptionsRow" type="HBoxContainer" parent="UI/TitleScreen/Menu/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 4
+
+[node name="Controls" type="Button" parent="UI/TitleScreen/Menu/Content/OptionsRow"]
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Controls"
 
-[node name="Sound" type="Button" parent="UI/TitleScreen/Menu/Content"]
+[node name="Sound" type="Button" parent="UI/TitleScreen/Menu/Content/OptionsRow"]
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Sound On"
@@ -91,7 +101,7 @@ text = "Sound On"
 [node name="Hint" type="Label" parent="UI/TitleScreen/Menu/Content"]
 layout_mode = 2
 theme_type_variation = &"CarvedLabel"
-custom_minimum_size = Vector2(96, 10)
+custom_minimum_size = Vector2(112, 10)
 horizontal_alignment = 1
 
 [node name="ControlsScreen" type="Control" parent="UI"]
@@ -115,6 +125,6 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.03, 0.06, 0.72)
 
-[connection signal="pressed" from="UI/TitleScreen/Menu/Content/NewGame" to="." method="_on_new_game_pressed"]
-[connection signal="pressed" from="UI/TitleScreen/Menu/Content/Load" to="." method="_on_load_pressed"]
-[connection signal="pressed" from="UI/TitleScreen/Menu/Content/Controls" to="." method="_on_controls_pressed"]
+[connection signal="pressed" from="UI/TitleScreen/Menu/Content/PlayRow/NewGame" to="." method="_on_new_game_pressed"]
+[connection signal="pressed" from="UI/TitleScreen/Menu/Content/PlayRow/Load" to="." method="_on_load_pressed"]
+[connection signal="pressed" from="UI/TitleScreen/Menu/Content/OptionsRow/Controls" to="." method="_on_controls_pressed"]
