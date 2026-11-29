@@ -314,6 +314,9 @@ tools/play_level.sh        # choose a level from a menu
 tools/play_level.sh 3      # Level 3 from the entrance
 ```
 
+Both `tools/play_level.sh` and `tools/play_mobile.sh` import new or changed
+artwork and music before launching, so standalone runs have the required assets.
+
 To skip the wrapper script, run `godot --path . res://scenes/debug/level_select.tscn -- --level=3`, or open `scenes/debug/level_select.tscn` in the editor and press **F6**.
 
 Check all ten countdowns, expiry to Hades, and entrance retries:

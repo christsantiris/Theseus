@@ -18,4 +18,6 @@ if [[ $# -gt 0 && "$1" =~ ^[0-9]+$ ]]; then
   shift
 fi
 
+# New or changed assets need an editor import before a standalone game run.
+"$GODOT" --headless --path "$ROOT" --editor --import --quiet
 exec "$GODOT" --path "$ROOT" "$@" "$SCENE" -- "${user_args[@]+"${user_args[@]}"}"

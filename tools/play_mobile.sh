@@ -20,4 +20,6 @@ for argument in "$@"; do
   esac
 done
 
+# Keep desktop touch previews ready after new artwork or music is added.
+"$GODOT" --headless --path "$ROOT" --editor --import --quiet
 exec "$GODOT" --path "$ROOT" "${engine_args[@]+"${engine_args[@]}"}" "${scene_args[@]+"${scene_args[@]}"}" -- "${user_args[@]}"
