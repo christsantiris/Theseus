@@ -21,16 +21,33 @@ command -v python3 >/dev/null
 command -v xcrun >/dev/null
 mkdir -p "$ROOT/builds/ios"
 
-# The share sheet extension has only iOS libraries, so other platforms would fail
-# to load it. Register it just for this export, then remove it and rescan so the
-# editor's extension list forgets it. During the export the editor itself may
-# print "No GDExtension library found ... macos" for it; that is expected.
+# The share sheet extensions are platform-specific. Register only ios_share
+# for this iOS export, hide macos_share while exporting so the iOS pck does not
+# try to load it, and restore both on exit. During the export the editor itself
+# may print "No GDExtension library found ... macos" for ios_share; that is expected.
 SHARE_EXTENSION="$ROOT/addons/ios_share/ios_share.gdextension"
-remove_share_extension() {
+MAC_SHARE_EXTENSION="$ROOT/addons/macos_share/macos_share.gdextension"
+MAC_SHARE_BACKUP=""
+MAC_SHARE_UID_BACKUP=""
+restore_share_extensions() {
   rm -f "$SHARE_EXTENSION" "$SHARE_EXTENSION.uid"
+  if [ -n "$MAC_SHARE_BACKUP" ] && [ -f "$MAC_SHARE_BACKUP" ]; then
+    mv "$MAC_SHARE_BACKUP" "$MAC_SHARE_EXTENSION"
+  fi
+  if [ -n "$MAC_SHARE_UID_BACKUP" ] && [ -f "$MAC_SHARE_UID_BACKUP" ]; then
+    mv "$MAC_SHARE_UID_BACKUP" "$MAC_SHARE_EXTENSION.uid"
+  fi
   "$GODOT" --headless --path "$ROOT" --editor --quit >/dev/null 2>&1 || true
 }
-trap remove_share_extension EXIT
+trap restore_share_extensions EXIT
+if [ -f "$MAC_SHARE_EXTENSION" ]; then
+  MAC_SHARE_BACKUP="$(mktemp)"
+  mv "$MAC_SHARE_EXTENSION" "$MAC_SHARE_BACKUP"
+  if [ -f "$MAC_SHARE_EXTENSION.uid" ]; then
+    MAC_SHARE_UID_BACKUP="$(mktemp)"
+    mv "$MAC_SHARE_EXTENSION.uid" "$MAC_SHARE_UID_BACKUP"
+  fi
+fi
 cp "$ROOT/native/ios_share/ios_share.gdextension" "$SHARE_EXTENSION"
 "$GODOT" --headless --path "$ROOT" --export-$MODE iOS "$ROOT/builds/ios/Theseus.zip"
 

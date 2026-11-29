@@ -1,0 +1,11 @@
+; macOS native share menu (NSSharingServicePicker).
+; Source: native/macos_share; rebuild with tools/build_macos_share.sh.
+[configuration]
+
+entry_symbol = "macos_share_library_init"
+compatibility_minimum = "4.7"
+
+[libraries]
+
+macos.debug = "res://addons/macos_share/bin/libmacos_share.macos.template_debug.universal.dylib"
+macos.release = "res://addons/macos_share/bin/libmacos_share.macos.template_release.universal.dylib"

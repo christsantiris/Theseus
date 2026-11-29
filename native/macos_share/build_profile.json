@@ -1,0 +1,10 @@
+{
+  "_comment": "Compile only the godot-cpp classes the macOS share menu needs, to keep the committed libraries small. OS, Engine and SceneTree are used by godot-cpp's own core sources.",
+  "enabled_classes": [
+    "Object",
+    "RefCounted",
+    "OS",
+    "Engine",
+    "SceneTree"
+  ]
+}
