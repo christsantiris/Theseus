@@ -143,7 +143,17 @@ On iOS, the title menu has a **Share** button. It opens the iOS share sheet with
 
 The iOS sheet comes from a small GDExtension in `native/ios_share/` with prebuilt debug and release xcframeworks in `addons/ios_share/bin/`. `tools/export_ios.sh` copies `ios_share.gdextension` into `addons/ios_share/` only for the iOS export, hides `addons/macos_share/macos_share.gdextension` while exporting, and restores both afterward. A manual iOS export from the editor leaves out the iOS Share button. Rebuild the iOS frameworks with `tools/build_ios_share.sh`.
 
-The macOS share menu comes from a matching universal (`arm64` + `x86_64`) GDExtension in `native/macos_share/`, built into `addons/macos_share/bin/` with `tools/build_macos_share.sh`. Package a universal Mac `.dmg` with `tools/export_macos.sh` (requires the Godot `macos.zip` export template). Both build scripts need Xcode's command-line tools, git, and Python 3; they reuse a pinned `godot-cpp` and SCons inside the ignored `builds/native/` directory.
+The macOS share menu comes from a matching universal (`arm64` + `x86_64`) GDExtension in `native/macos_share/`, built into `addons/macos_share/bin/` with `tools/build_macos_share.sh`. Both build scripts need Xcode's command-line tools, git, and Python 3; they reuse a pinned `godot-cpp` and SCons inside the ignored `builds/native/` directory.
+
+Package a signed universal Mac `.dmg` with `tools/export_macos.sh` (requires the Godot `macos.zip` export template and a **Developer ID Application** certificate in Keychain). The script signs nested libraries (`libmacos_share`) and `Theseus.app` inside-out with Hardened Runtime (`tools/macos_entitlements.plist`) and signs `builds/macos/Theseus.dmg`. For public distribution without Gatekeeper warnings, store an App Store Connect app-specific password once and pass `--notarize`:
+
+```sh
+xcrun notarytool store-credentials "theseus-notary" \
+  --apple-id "<your-apple-id>" --team-id KVW8V4B9WS --password "<app-specific-password>"
+tools/export_macos.sh --notarize
+```
+
+Publish `builds/macos/Theseus.dmg` as a GitHub Release asset (`gh release create v1.0.0 builds/macos/Theseus.dmg --title "Theseus 1.0.0"`) so the **Download for macOS** button on `https://theseus-adventure.web.app` serves the latest signed `.dmg`.
 
 On this Intel Mac, profiling showed the iOS Simulator's OpenGL renderer rasterizing on the CPU. Detected simulators therefore use the separate 320×180 `preview` profile, including the UI, and scale it to the simulated display. This preview is visibly lower resolution and can still run below the game's target frame rate. Phone profiles use a fixed world budget with native-resolution UI. Use the desktop preview commands above for smoother quality comparisons, and test on a physical phone to assess mobile graphics performance.
 
