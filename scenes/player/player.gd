@@ -194,6 +194,8 @@ func hurt(amount: int) -> void:
 	health_changed.emit(health, MAX_HEALTH)
 	if health == 0:
 		_die()
+	else:
+		_play_sfx("play_player_hit")
 	damaged.emit()
 
 

@@ -3,6 +3,7 @@ extends Node
 const CLIPS := {
 	"health_flask": {"path": "res://assets/audio/sfx/health_flask.wav", "volume_db": -2.0},
 	"speed_potion": {"path": "res://assets/audio/sfx/speed_potion.wav", "volume_db": -2.0},
+	"player_hit": {"path": "res://assets/audio/sfx/player_hit.wav", "volume_db": -1.0},
 	"player_death": {"path": "res://assets/audio/sfx/player_death.wav", "volume_db": 1.0},
 	"level_complete": {"path": "res://assets/audio/sfx/level_complete.wav", "volume_db": -1.0},
 }
@@ -47,6 +48,10 @@ func play_heal() -> void:
 
 func play_speed_potion() -> void:
 	play_sound("speed_potion")
+
+
+func play_player_hit() -> void:
+	play_sound("player_hit")
 
 
 func play_death() -> void:

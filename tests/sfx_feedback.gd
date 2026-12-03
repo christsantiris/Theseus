@@ -34,7 +34,7 @@ func _run() -> void:
 		settings.enabled = true
 		settings._apply()
 
-	var keys := ["health_flask", "speed_potion", "player_death", "level_complete"]
+	var keys := ["health_flask", "speed_potion", "player_hit", "player_death", "level_complete"]
 	for key in keys:
 		var p: AudioStreamPlayer = sfx.player_for(key)
 		_expect(p != null, "GameSfx creates player for " + key)
@@ -44,7 +44,6 @@ func _run() -> void:
 			var wav := p.stream as AudioStreamWAV
 			_expect(wav != null and wav.data.size() > 1000, key + " loads non-empty AudioStreamWAV data")
 	_expect(sfx.player_for("sword_hit") == null, "No extra sword_hit clink player is registered")
-	_expect(sfx.player_for("player_hit") == null, "No extra player_hit thump player is registered")
 
 	# Load Level 1 and verify gameplay SFX triggers and levels.
 	var lr := root.get_node("LevelRun")
@@ -107,13 +106,13 @@ func _run() -> void:
 		for key in keys:
 			_expect(not sfx.player_for(key).playing, "Sword strike does not trigger GameSfx " + key)
 
-	# 5. Non-fatal hit does not play any GameSfx clip.
+	# 5. Non-fatal hit plays player_hit SFX (and not death).
 	sfx.stop_all()
 	player.health = 3
 	player._hurt_lock = 0.0
 	player.hurt(1)
-	for key in keys:
-		_expect(not sfx.player_for(key).playing, "Non-fatal damage does not trigger GameSfx " + key)
+	_expect(sfx.player_for("player_hit").playing, "Non-fatal damage plays player_hit SFX")
+	_expect(not sfx.player_for("player_death").playing, "Non-fatal damage does not play player_death SFX")
 
 	# 6. Entering unlocked temple gate plays level_complete SFX even while tree is paused.
 	sfx.stop_all()
@@ -131,6 +130,7 @@ func _run() -> void:
 	player._hurt_lock = 0.0
 	player.hurt(1)
 	_expect(sfx.player_for("player_death").playing, "Fatal damage plays player_death SFX")
+	_expect(not sfx.player_for("player_hit").playing, "Fatal damage plays death stinger instead of hurt hit")
 	if music != null:
 		_expect(music._music.volume_db <= -20.0, "Fatal damage ducks GameMusic so death SFX cuts through clearly")
 		music.restore_volume()
@@ -156,5 +156,5 @@ func _run() -> void:
 	sfx.stop_all()
 	if is_instance_valid(level):
 		level.free()
-	print("PASS: jump landing boost, pickups, death stinger + music ducking, and level complete SFX all verified." if failures.is_empty() else str(failures))
+	print("PASS: jump landing boost, pickups, metal damage hit, death stinger + music ducking, and level complete SFX all verified." if failures.is_empty() else str(failures))
 	quit(0 if failures.is_empty() else 1)
