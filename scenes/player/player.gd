@@ -22,6 +22,7 @@ const SWING := preload("res://assets/audio/sfx/daviddumaisaudio-sword-slash-and-
 const SWING_AUDIBLE_SECONDS := 0.92
 const LAND := preload("res://assets/audio/sfx/u_qqkrn9bn55-jumplanding-398256.mp3")
 const LAND_IMPACT_SECONDS := 0.25
+const LAND_VOLUME_DB := 12.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _body: CollisionShape2D = $CollisionShape2D
@@ -67,6 +68,7 @@ func _ready() -> void:
 	_land.name = "Land"
 	_land.bus = "SFX"
 	_land.stream = LAND
+	_land.volume_db = LAND_VOLUME_DB
 	add_child(_land)
 	_sword = Area2D.new()
 	_sword.name = "Sword"
@@ -161,6 +163,7 @@ func heal(amount: int) -> bool:
 		return false
 	health = mini(health + amount, MAX_HEALTH)
 	health_changed.emit(health, MAX_HEALTH)
+	_play_sfx("play_heal")
 	return true
 
 
@@ -178,6 +181,7 @@ func grant_speed_boost(seconds: float = 6.0) -> bool:
 	# Further wine refreshes the timer without stacking speed or duration.
 	_speed_boost_left = minf(seconds, 6.0)
 	speed_boost_changed.emit(ceili(_speed_boost_left))
+	_play_sfx("play_speed_potion")
 	return true
 
 
@@ -203,6 +207,7 @@ func _die() -> void:
 	sprite.speed_scale = 1.0
 	Art.anchor(sprite, "death")
 	sprite.play("death")
+	_play_sfx("play_death")
 	var tree := get_tree()
 	tree.create_timer(0.7).timeout.connect(func() -> void:
 		tree.paused = false
@@ -462,6 +467,12 @@ func _play_swing() -> void:
 		if token == _swing_token and is_instance_valid(_swing):
 			_swing.stop()
 	)
+
+
+func _play_sfx(method_name: String) -> void:
+	var sfx := get_node_or_null("/root/GameSfx")
+	if sfx != null and sfx.has_method(method_name):
+		sfx.call(method_name)
 
 
 func _build_frames() -> void:

@@ -286,6 +286,7 @@ func _on_gate_entry_started(body: Node2D) -> void:
 	body.set_physics_process(false)
 	body.velocity = Vector2.ZERO
 	get_tree().paused = true
+	GameSfx.play_level_complete()
 
 
 func _on_gate_entered() -> void:
