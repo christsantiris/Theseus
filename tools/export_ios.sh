@@ -19,6 +19,7 @@ GODOT="${GODOT:-godot}"
 # Check before exporting so a missing prerequisite leaves the current build alone.
 command -v python3 >/dev/null
 command -v xcrun >/dev/null
+python3 "$ROOT/tools/check_release_versions.py"
 mkdir -p "$ROOT/builds/ios"
 
 # The share sheet extensions are platform-specific. Register only ios_share

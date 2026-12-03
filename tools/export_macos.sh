@@ -48,6 +48,8 @@ DMG="$OUT/Theseus.dmg"
 
 command -v hdiutil >/dev/null
 command -v codesign >/dev/null
+command -v python3 >/dev/null
+python3 "$ROOT/tools/check_release_versions.py"
 
 TEMPLATES_DIR="$HOME/Library/Application Support/Godot/export_templates"
 if ! find "$TEMPLATES_DIR" -maxdepth 2 -name "macos.zip" 2>/dev/null | grep -q .; then

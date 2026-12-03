@@ -21,6 +21,21 @@
   builds, or simulator/device checks. Report any validation that could not be
   completed; do not claim platform compatibility based on desktop checks alone.
 
+## Release synchronization
+
+- Never let platforms drift out of sync. Every version bump (`X.Y.Z`, build/code
+  `N`) must update iOS, macOS, and Android together in `export_presets.cfg` and
+  update `docs/mobile.md` to match. Both `tools/export_ios.sh` and
+  `tools/export_macos.sh` run `tools/check_release_versions.py` to enforce this.
+- Every release shipped to the iOS App Store must stay in sync with the macOS
+  DMG and Git tag: rebuild and notarize `builds/macos/Theseus.dmg`
+  (`tools/export_macos.sh --notarize`), tag the release commit as `vX.Y.Z`, and
+  publish the matching GitHub Release with `builds/macos/Theseus.dmg` so the
+  website's macOS download always serves the same version as the App Store.
+- Follow the manual staging/commit rules below before running `git tag`,
+  `git push`, or `gh release create`; wait for explicit user authorization
+  before pushing tags or publishing releases.
+
 ## Documentation
 
 - Add files to `docs/` only when the README or the game uses them, such as README

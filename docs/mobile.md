@@ -153,7 +153,7 @@ xcrun notarytool store-credentials "theseus-notary" \
 tools/export_macos.sh --notarize
 ```
 
-Publish `builds/macos/Theseus.dmg` as a GitHub Release asset (`gh release create v1.0.0 builds/macos/Theseus.dmg --title "Theseus 1.0.0"`) so the **Download for macOS** button on `https://theseus-adventure.web.app` serves the latest signed `.dmg`.
+Keep all platforms and releases in sync (`tools/check_release_versions.py` runs automatically during `tools/export_ios.sh` and `tools/export_macos.sh` to prevent drift across iOS, macOS, and Android). For every version `X.Y.Z` shipped to the App Store, also build the notarized macOS DMG and publish it to the matching GitHub Release tag (`gh release create vX.Y.Z builds/macos/Theseus.dmg --title "Theseus X.Y.Z"`) so the **Download for macOS** button on `https://theseus-adventure.web.app` always serves the same version as the App Store.
 
 On this Intel Mac, profiling showed the iOS Simulator's OpenGL renderer rasterizing on the CPU. Detected simulators therefore use the separate 320×180 `preview` profile, including the UI, and scale it to the simulated display. This preview is visibly lower resolution and can still run below the game's target frame rate. Phone profiles use a fixed world budget with native-resolution UI. Use the desktop preview commands above for smoother quality comparisons, and test on a physical phone to assess mobile graphics performance.
 
