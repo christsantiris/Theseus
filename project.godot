@@ -52,6 +52,8 @@ window/stretch/mode="canvas_items"
 window/stretch/scale_mode="integer"
 window/handheld/orientation=4
 window/stretch/scale_mode.mobile="fractional"
+window/ios/hide_home_indicator=false
+window/ios/suppress_ui_gesture=false
 
 [editor_plugins]
 

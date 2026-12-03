@@ -87,6 +87,8 @@ func _run() -> void:
 	_expect(notch.position.x > 9 and notch.position.x < 10 and notch.size.x > 300, "A notch extending into gameplay moves controls inward without collapsing the layout")
 	var tablet: Rect2 = controls.safe_rect_for_display(Rect2(0, 24, 2732, 2004), Vector2(2732, 2048), logical)
 	_expect(tablet.is_equal_approx(logical), "Tablet letterboxing keeps the entire gameplay rectangle safe")
+	_expect(ProjectSettings.get_setting("display/window/ios/hide_home_indicator") == false, "iOS keeps the Home indicator visible for easy exit")
+	_expect(ProjectSettings.get_setting("display/window/ios/suppress_ui_gesture") == false, "iOS allows a single swipe up to enter the App Switcher or Home Screen")
 	if not controls.enabled:
 		_expect(controls.buttons.is_empty(), "Desktop has no touch buttons")
 		_expect(root.content_scale_stretch == Window.CONTENT_SCALE_STRETCH_INTEGER, "Desktop retains integer scaling")
