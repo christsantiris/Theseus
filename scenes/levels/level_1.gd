@@ -164,7 +164,7 @@ func _style_pause_screen() -> void:
 
 
 func _process(delta: float) -> void:
-	if _complete and high_score_table != null:
+	if pause_screen.visible:
 		var center := pause_panel.get_parent() as Control
 		var safe := MobileControls._safe_rect() if MobileControls.enabled else get_viewport().get_visible_rect()
 		center.position = safe.position
@@ -306,7 +306,7 @@ func _show_completion_results() -> void:
 	_results_ready = true
 	pause_heading.text = "Level %d Complete" % level_number
 	var seconds := int(LevelRun.elapsed_seconds)
-	details.text = "%s\nScore %d  |  Defeated %d/%d\nTime %d:%02d" % [completion_text, _score, _defeated.size(), layout.ENEMIES.size(), seconds / 60, seconds % 60]
+	details.text = "%s\nScore %d  |  Defeated %d/%d  |  Time %d:%02d" % [completion_text, _score, _defeated.size(), layout.ENEMIES.size(), seconds / 60, seconds % 60]
 	details.show()
 	resume_button.hide()
 	replay_button.show()
@@ -314,26 +314,51 @@ func _show_completion_results() -> void:
 	next_button.text = "Continue to Level %d" % (level_number + 1)
 	pause_screen.show()
 	if next_button.visible:
+		_layout_completion_buttons()
 		next_button.grab_focus()
 	else:
 		_show_final_scores()
 		replay_button.grab_focus()
 
 
+func _layout_completion_buttons() -> void:
+	var stack := pause_heading.get_parent() as VBoxContainer
+	var buttons := replay_button.get_parent() as Control
+	if buttons is GridContainer:
+		return
+	var grid := GridContainer.new()
+	grid.name = "CompletionButtons"
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 4)
+	for button in [next_button, replay_button, sound_button, title_button]:
+		button.custom_minimum_size.x = maxf(button.custom_minimum_size.x, 108.0)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.remove_child(button)
+		grid.add_child(button)
+	buttons.hide()
+	stack.add_child(grid)
+	stack.add_theme_constant_override("separation", 4)
+
+
 func _show_final_scores() -> void:
 	var stack := pause_heading.get_parent() as VBoxContainer
+	var buttons := replay_button.get_parent() as VBoxContainer
+	details.autowrap_mode = TextServer.AUTOWRAP_OFF
+	pause_heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stack.add_theme_constant_override("separation", 3)
+	buttons.add_theme_constant_override("separation", 3)
+	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var columns := HBoxContainer.new()
 	columns.name = "ResultsColumns"
-	columns.add_theme_constant_override("separation", 8)
-	pause_panel.remove_child(stack)
-	pause_panel.add_child(columns)
-	columns.add_child(stack)
-	stack.custom_minimum_size.x = 144
-	stack.add_theme_constant_override("separation", 3)
-	# Wrap the victory description so both columns fit the 320x180 view.
-	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pause_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	columns.alignment = BoxContainer.ALIGNMENT_CENTER
+	columns.add_theme_constant_override("separation", 12)
+	stack.remove_child(buttons)
+	stack.add_child(columns)
+	columns.add_child(buttons)
 	high_score_table = ScoreTable.new()
 	high_score_table.name = "HighScores"
+	high_score_table.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	columns.add_child(high_score_table)
 	high_score_table.show_result(LevelRun.record_result())

@@ -50,6 +50,7 @@ func _run() -> void:
 	_expect(music._active_path.ends_with("/March_on_Olympos.mp3") and music._music.stream.loop,
 		"Knossos plays the requested track on a loop")
 	_verify_encounters(level)
+	await _verify_palace_exit_zone(level)
 	await _traverse(level)
 	_expect(level._complete and level.next_button.text == "Continue to Level 10", "The palace gate leads into Level 10")
 	if level._complete:
@@ -81,6 +82,28 @@ func _verify_encounters(level: Node) -> void:
 	for pit: Dictionary in Layout.PITS:
 		_expect(level.has_node(pit.name) and Layout.surface_at(pit.position.x + 2) == pit.position.y + pit.depth,
 			"Each spike pit has a recessed floor")
+
+
+func _verify_palace_exit_zone(level: Node) -> void:
+	# Verify the locked gate barrier blocks low enemy corridor probes (Bronze Bull y=-12).
+	var bull := level.get_node(Layout.GATE_GUARD)
+	var orig_bull_pos: Vector2 = bull.position
+	var orig_bull_dir: int = bull.direction
+	bull.position = Vector2(Layout.EXIT.x - 32.0, Layout.FLOOR_Y)
+	bull.direction = 1
+	await physics_frame
+	_expect(not bull._corridor_clear(40.0), "Locked Knossos gate barrier blocks the Bronze Bull corridor raycast down to floor level")
+	bull.position = orig_bull_pos
+	bull.direction = orig_bull_dir
+	# Verify unlocking while standing at the doorway (or past the gate) enters immediately with no dead zone.
+	var player: CharacterBody2D = level.player
+	var orig_pos := player.position
+	for test_x in [Layout.EXIT.x - 16.0, Layout.EXIT.x + 32.0]:
+		player.position = Vector2(test_x, Layout.FLOOR_Y)
+		await physics_frame
+		_expect(level._gate._within_exit_zone(player), "Palace exit covers x=%.0f without a dead zone" % test_x)
+	player.position = orig_pos
+	await physics_frame
 
 
 func _traverse(level: Node) -> void:

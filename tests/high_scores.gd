@@ -123,6 +123,7 @@ func _run() -> void:
 	_expect(store.entries.size() == count, "Repeated final completion signals do not duplicate the victory")
 	_check_bounds(level.pause_panel)
 	_check_bounds(level.high_score_table)
+	_expect(level.pause_panel.size.y <= 165.0, "Final victory panel leaves visible margin inside mobile safe area (171px on iPhone 16/17): height=%.1f" % level.pause_panel.size.y)
 	var rows: Array = level.high_score_table.rows
 	_expect(rows.size() == 5 and rows[0].get_child(0).get_child_count() == 2, "Five slots highlight the current result without a marker column")
 	level._on_replay_pressed()

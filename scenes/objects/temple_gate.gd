@@ -29,23 +29,33 @@ func _physics_process(_delta: float) -> void:
 func _try_enter_overlaps() -> void:
 	for body in $Finish.get_overlapping_bodies():
 		_on_body_entered(body)
+	if not entering:
+		var player := get_tree().get_first_node_in_group("player") as Node2D
+		if player != null:
+			_on_body_entered(player)
+
+
+func _within_exit_zone(body: Node2D) -> bool:
+	if $Finish.overlaps_body(body):
+		return true
+	return body.global_position.x >= global_position.x - 58.0 and absf(body.global_position.y - global_position.y) <= 48.0
 
 
 func _on_body_entered(body: Node2D) -> void:
 	if not unlocked or entering or not body.is_in_group("player") or body.health <= 0:
 		return
-	if not $Finish.overlaps_body(body) or not body.is_on_floor():
+	if not _within_exit_zone(body) or not body.is_on_floor():
 		return
 	entering = true
 	entry_started.emit(body)
 	var sprite := body.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	sprite.process_mode = Node.PROCESS_MODE_ALWAYS
-	sprite.flip_h = false
+	var entry_end := to_global(Vector2(2, -20))
+	sprite.flip_h = body.global_position.x > entry_end.x
 	sprite.modulate = Color.WHITE
 	preload("res://scenes/player/theseus_art.gd").anchor(sprite, "walk")
 	sprite.play("walk")
 	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	var entry_end := to_global(Vector2(2, -20))
 	var entry_duration := 0.3
 	if has_entry_stairs:
 		var steps := [Vector2(-46, -6), Vector2(-30, -11), Vector2(-16, -16), Vector2(0, -16)]
@@ -61,7 +71,7 @@ func _on_body_entered(body: Node2D) -> void:
 		if approach_x > body.global_position.x:
 			tween.tween_property(body, "global_position:x", approach_x, (approach_x - body.global_position.x) / walk_speed)
 		entry_end.y = body.global_position.y
-		entry_duration = absf(entry_end.x - fade_start_x) / walk_speed
+		entry_duration = maxf(0.15, absf(entry_end.x - fade_start_x) / walk_speed)
 	tween.tween_property(body, "global_position", entry_end, entry_duration)
 	tween.parallel().tween_property(sprite, "scale", sprite.scale * 0.72, entry_duration)
 	tween.parallel().tween_property(sprite, "modulate", Color(0.35, 0.4, 0.45, 0.0), entry_duration)
