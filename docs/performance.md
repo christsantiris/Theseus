@@ -51,7 +51,7 @@ Source images and their `.import` settings belong in Git. The generated
 ## Texture memory budget
 
 Opaque backgrounds use standard-quality S3TC desktop and ETC2 mobile imports.
-The Web preset includes both variants. Characters, transparent scenery, fonts,
+Characters, transparent scenery, fonts,
 and UI remain lossless. Textures fit the project's 4,096-pixel mobile limit.
 The five reusable stone terrain textures generate mipmaps and are sampled with
 mip-aware filters. Knossos's `cretan_valley.png` currently also generates
@@ -95,7 +95,7 @@ godot --path . --script res://tests/scenery_grounding.gd
 
 ## Mobile rendering budget
 
-Physical phones/tablets and mobile web default to a 1280×720 world target.
+Physical phones and tablets default to a 1280×720 world target.
 An optional 960×540 profile reduces shading cost. Detected simulators use a
 320×180 preview, including UI; desktop defaults to native rendering. Phone
 profiles keep HUD, menus, and touch controls at display resolution. All share

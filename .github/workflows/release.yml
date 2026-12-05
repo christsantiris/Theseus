@@ -1,0 +1,381 @@
+name: Release iOS and macOS
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and archive without uploading to App Store Connect or publishing a GitHub Release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_RELEASE: "stable"
+  APPLE_TEAM_ID: "KVW8V4B9WS"
+
+jobs:
+  verify:
+    name: Verify release versions
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      build: ${{ steps.check.outputs.build }}
+      tag: ${{ steps.check.outputs.tag }}
+      dry_run: ${{ steps.check.outputs.dry_run }}
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v7
+
+      - name: Check version sync and tag match
+        id: check
+        run: |
+          set -euo pipefail
+          DRY_RUN="${{ inputs.dry_run == true && 'true' || 'false' }}"
+          echo "dry_run=${DRY_RUN}" >> "$GITHUB_OUTPUT"
+
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            python3 tools/check_release_versions.py --tag "${GITHUB_REF_NAME}" --print-kv >> "$GITHUB_OUTPUT"
+          else
+            if [ "$DRY_RUN" != "true" ]; then
+              echo "ERROR: Manual non-dry-run dispatches must target a vX.Y.Z tag (current ref: ${GITHUB_REF})." >&2
+              echo "Either push/select a vX.Y.Z tag or enable dry_run." >&2
+              exit 1
+            fi
+            python3 tools/check_release_versions.py --print-kv >> "$GITHUB_OUTPUT"
+          fi
+          python3 tools/check_release_versions.py
+
+  macos:
+    name: Build and notarize macOS DMG
+    needs: verify
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v7
+
+      - name: Check required signing and notarization secrets
+        id: secrets
+        env:
+          DRY_RUN: ${{ needs.verify.outputs.dry_run }}
+          P12_B64: ${{ secrets.MACOS_DEVELOPER_ID_P12_BASE64 }}
+          P12_PASS: ${{ secrets.MACOS_DEVELOPER_ID_P12_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [ "$DRY_RUN" != "true" ]; then
+            missing=()
+            [ -n "$P12_B64" ] || missing+=(MACOS_DEVELOPER_ID_P12_BASE64)
+            [ -n "$P12_PASS" ] || missing+=(MACOS_DEVELOPER_ID_P12_PASSWORD)
+            [ -n "$ASC_KEY_P8" ] || missing+=(ASC_KEY_P8)
+            [ -n "$ASC_KEY_ID" ] || missing+=(ASC_KEY_ID)
+            [ -n "$ASC_ISSUER_ID" ] || missing+=(ASC_ISSUER_ID)
+            if [ "${#missing[@]}" -gt 0 ]; then
+              echo "ERROR: Missing required GitHub Secrets for macOS release: ${missing[*]}" >&2
+              exit 1
+            fi
+          fi
+          if [ -n "$P12_B64" ] && [ -n "$P12_PASS" ]; then
+            echo "has_cert=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_cert=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache Godot and macOS export template
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE }}-macos-template
+
+      - name: Install Godot and macOS export template
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          TAG="${GODOT_VERSION}-${GODOT_RELEASE}"
+          BASE="https://github.com/godotengine/godot/releases/download/${TAG}"
+          TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.${GODOT_RELEASE}"
+
+          mkdir -p "$HOME/godot" "$TEMPLATE_DIR"
+          curl -fsSL -o /tmp/godot.zip "${BASE}/Godot_v${TAG}_macos.universal.zip"
+          unzip -q -o /tmp/godot.zip -d "$HOME/godot"
+          rm -f /tmp/godot.zip
+
+          curl -fsSL -o /tmp/templates.tpz "${BASE}/Godot_v${TAG}_export_templates.tpz"
+          unzip -q -o -j /tmp/templates.tpz \
+            templates/version.txt \
+            templates/macos.zip \
+            -d "$TEMPLATE_DIR"
+          rm -f /tmp/templates.tpz
+
+      - name: Import project
+        run: |
+          set -euo pipefail
+          GODOT="$HOME/godot/Godot.app/Contents/MacOS/Godot"
+          "$GODOT" --headless --path . --import
+
+      - name: Import Developer ID signing certificate
+        if: steps.secrets.outputs.has_cert == 'true'
+        env:
+          P12_B64: ${{ secrets.MACOS_DEVELOPER_ID_P12_BASE64 }}
+          P12_PASS: ${{ secrets.MACOS_DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN_PATH="$RUNNER_TEMP/theseus-signing.keychain-db"
+          KEYCHAIN_PASS="$(openssl rand -hex 24)"
+          P12_PATH="$RUNNER_TEMP/developer-id.p12"
+
+          printf '%s' "$P12_B64" | tr -d '\r\n ' | base64 --decode > "$P12_PATH"
+          chmod 600 "$P12_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security import "$P12_PATH" -P "$P12_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          rm -f "$P12_PATH"
+
+          echo "SIGN_KEYCHAIN=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+
+      - name: Write App Store Connect API key for notarization
+        if: needs.verify.outputs.dry_run != 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/asc"
+          KEY_PATH="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          if printf '%s' "$ASC_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
+          else
+            printf '%s' "$ASC_KEY_P8" | tr -d '\r\n ' | base64 --decode > "$KEY_PATH"
+          fi
+          chmod 600 "$KEY_PATH"
+          echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Export, sign, and notarize macOS DMG
+        env:
+          TEAM_ID: ${{ env.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DRY_RUN: ${{ needs.verify.outputs.dry_run }}
+          HAS_CERT: ${{ steps.secrets.outputs.has_cert }}
+        run: |
+          set -euo pipefail
+          GODOT="$HOME/godot/Godot.app/Contents/MacOS/Godot"
+          export GODOT
+          if [ "$DRY_RUN" = "true" ]; then
+            if [ "$HAS_CERT" = "true" ]; then
+              tools/export_macos.sh --release
+            else
+              tools/export_macos.sh --release --unsigned
+            fi
+          else
+            tools/export_macos.sh --release --notarize
+          fi
+          ls -lh builds/macos/Theseus.dmg
+          shasum -a 256 builds/macos/Theseus.dmg
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: theseus-macos-dmg
+          path: builds/macos/Theseus.dmg
+          retention-days: 7
+
+      - name: Clean up keychain and API key
+        if: always()
+        run: |
+          if [ -n "${SIGN_KEYCHAIN:-}" ] && [ -f "${SIGN_KEYCHAIN}" ]; then
+            security delete-keychain "${SIGN_KEYCHAIN}" || true
+          fi
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/developer-id.p12"
+
+  ios:
+    name: Build and upload iOS to App Store Connect
+    needs: verify
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v7
+
+      - name: Check required App Store Connect secrets
+        env:
+          DRY_RUN: ${{ needs.verify.outputs.dry_run }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          if [ "$DRY_RUN" != "true" ]; then
+            missing=()
+            [ -n "$ASC_KEY_P8" ] || missing+=(ASC_KEY_P8)
+            [ -n "$ASC_KEY_ID" ] || missing+=(ASC_KEY_ID)
+            [ -n "$ASC_ISSUER_ID" ] || missing+=(ASC_ISSUER_ID)
+            if [ "${#missing[@]}" -gt 0 ]; then
+              echo "ERROR: Missing required GitHub Secrets for iOS release: ${missing[*]}" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Cache Godot and iOS export template
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE }}-ios-template
+
+      - name: Install Godot and iOS export template
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          TAG="${GODOT_VERSION}-${GODOT_RELEASE}"
+          BASE="https://github.com/godotengine/godot/releases/download/${TAG}"
+          TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.${GODOT_RELEASE}"
+
+          mkdir -p "$HOME/godot" "$TEMPLATE_DIR"
+          curl -fsSL -o /tmp/godot.zip "${BASE}/Godot_v${TAG}_macos.universal.zip"
+          unzip -q -o /tmp/godot.zip -d "$HOME/godot"
+          rm -f /tmp/godot.zip
+
+          curl -fsSL -o /tmp/templates.tpz "${BASE}/Godot_v${TAG}_export_templates.tpz"
+          unzip -q -o -j /tmp/templates.tpz \
+            templates/version.txt \
+            templates/ios.zip \
+            -d "$TEMPLATE_DIR"
+          rm -f /tmp/templates.tpz
+
+      - name: Import project and export release Xcode project
+        run: |
+          set -euo pipefail
+          GODOT="$HOME/godot/Godot.app/Contents/MacOS/Godot"
+          export GODOT
+          "$GODOT" --headless --path . --import
+          tools/export_ios.sh --release
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project builds/ios/Theseus.xcodeproj \
+            -scheme Theseus \
+            -resolvePackageDependencies \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm"
+
+      - name: Archive iOS release build
+        env:
+          EXPECTED_VERSION: ${{ needs.verify.outputs.version }}
+          EXPECTED_BUILD: ${{ needs.verify.outputs.build }}
+        run: |
+          set -euo pipefail
+          ARCHIVE_PATH="$RUNNER_TEMP/Theseus.xcarchive"
+          xcodebuild archive \
+            -project builds/ios/Theseus.xcodeproj \
+            -scheme Theseus \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE_PATH" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+          APP_PLIST="$ARCHIVE_PATH/Products/Applications/Theseus.app/Info.plist"
+          ACTUAL_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PLIST")"
+          ACTUAL_BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PLIST")"
+          echo "Archived Theseus ${ACTUAL_VERSION} (${ACTUAL_BUILD})"
+          if [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ] || [ "$ACTUAL_BUILD" != "$EXPECTED_BUILD" ]; then
+            echo "ERROR: Archive version ${ACTUAL_VERSION} (${ACTUAL_BUILD}) != expected ${EXPECTED_VERSION} (${EXPECTED_BUILD})" >&2
+            exit 1
+          fi
+          echo "ARCHIVE_PATH=$ARCHIVE_PATH" >> "$GITHUB_ENV"
+
+      - name: Write App Store Connect API key
+        if: needs.verify.outputs.dry_run != 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/asc"
+          KEY_PATH="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          if printf '%s' "$ASC_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
+          else
+            printf '%s' "$ASC_KEY_P8" | tr -d '\r\n ' | base64 --decode > "$KEY_PATH"
+          fi
+          chmod 600 "$KEY_PATH"
+          echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Cloud-sign and upload to App Store Connect
+        if: needs.verify.outputs.dry_run != 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportOptionsPlist tools/ios_export_options.plist \
+            -exportPath "$RUNNER_TEMP/ios-export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Clean up API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
+
+  publish-release:
+    name: Publish GitHub Release with macOS DMG
+    needs: [verify, macos, ios]
+    if: needs.verify.outputs.dry_run != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download macOS DMG artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: theseus-macos-dmg
+          path: dist
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          BUILD: ${{ needs.verify.outputs.build }}
+        run: |
+          set -euo pipefail
+          test -f dist/Theseus.dmg
+          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/Theseus.dmg --repo "$GH_REPO" --clobber
+          else
+            gh release create "$TAG" dist/Theseus.dmg \
+              --repo "$GH_REPO" \
+              --title "Theseus ${VERSION}" \
+              --generate-notes
+          fi
+          echo "Published ${TAG} (build ${BUILD}) to GitHub Releases and App Store Connect."

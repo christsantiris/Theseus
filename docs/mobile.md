@@ -15,7 +15,7 @@ The game uses either landscape orientation and retains its 320×180 gameplay vie
 
 Character sheets keep their full-resolution artwork and transparency, with frames arranged into rows so every texture fits within 4096×4096. Frame sizes, animation timing, and collision shapes are unchanged. Display safe areas are converted from physical screen pixels to game coordinates, including letterboxing, so movement and action buttons remain separated on phones and tablets.
 
-Opaque continuous landscapes and terrain tiles use S3TC on supported desktop GPUs and ETC2 on supported mobile GPUs. Web exports include both variants. Character sheets, transparent props, fonts and UI stay lossless. The five separate terrain tiles generate mipmaps; Knossos's landscape also currently imports with mipmaps. Other landscapes and character atlases do not. Unsupported GPUs may decode textures to uncompressed memory, so emulator results need separate interpretation. See the [texture measurements and tradeoffs](performance.md#texture-memory-budget).
+Opaque continuous landscapes and terrain tiles use S3TC on supported desktop GPUs and ETC2 on supported mobile GPUs. Character sheets, transparent props, fonts and UI stay lossless. The five separate terrain tiles generate mipmaps; Knossos's landscape also currently imports with mipmaps. Other landscapes and character atlases do not. Unsupported GPUs may decode textures to uncompressed memory, so emulator results need separate interpretation. See the [texture measurements and tradeoffs](performance.md#texture-memory-budget).
 
 Level 1 uses one non-repeating landscape and fifteen complete transparent scenery objects. Its cutouts stay lossless; the grove and colonnade import at a 1,024-pixel maximum dimension and the aqueduct at its full 2,172-pixel width. Gameplay coordinates and touch placement are shared across render profiles.
 
@@ -23,13 +23,13 @@ Level 2 uses one continuous coast and sixteen complete landmarks anchored to its
 
 ## Rendering profiles
 
-Physical Android/iOS devices and mobile web browsers default to a **1280×720 world render target**. The world still uses 320×180 coordinates, the same root camera and zoom, physics world, collisions, movement, and attack timing. Scenery, platforms, and characters render into a shared-world `SubViewport`; a presentation layer displays that texture behind the original UI. Scenes stay direct children of the root, preserving scene changes, reloads, countdowns, and pause behavior.
+Physical Android/iOS devices default to a **1280×720 world render target**. The world still uses 320×180 coordinates, the same root camera and zoom, physics world, collisions, movement, and attack timing. Scenery, platforms, and characters render into a shared-world `SubViewport`; a presentation layer displays that texture behind the original UI. Scenes stay direct children of the root, preserving scene changes, reloads, countdowns, and pause behavior.
 
 HUD, menus, and touch controls render at display resolution on phone profiles. HUD content and touch buttons follow the reported safe display area in either landscape direction. A lower world resolution does not shrink or blur those controls. The root viewport still has a native-resolution composition pass; the budget caps world shading rather than every display pixel.
 
 | Profile | World target | UI target | Default |
 | --- | --- | --- | --- |
-| `720` | 1280×720 | Display resolution | Physical phones/tablets and mobile web |
+| `720` | 1280×720 | Display resolution | Physical phones and tablets |
 | `540` | 960×540 | Display resolution | Optional lower-cost mode |
 | `preview` | 320×180 | 320×180, then upscaled | Detected iOS/Android simulators |
 | `native` | Display resolution | Display resolution | Desktop |
@@ -45,7 +45,7 @@ tools/play_mobile.sh 1 --mobile-render=preview
 tools/play_mobile.sh 1 --mobile-render=native
 ```
 
-The wrapper also accepts engine flags, for example `tools/play_mobile.sh 1 --resolution 1600x900 --mobile-render=540`. Direct Godot launches put the profile after `--`: `godot --path . -- --mobile-controls --mobile-render=720`. A web build accepts `?render=720`, `?render=540`, `?render=preview`, or `?render=native` for comparison. None of these choices changes texture compression or source artwork.
+The wrapper also accepts engine flags, for example `tools/play_mobile.sh 1 --resolution 1600x900 --mobile-render=540`. Direct Godot launches put the profile after `--`: `godot --path . -- --mobile-controls --mobile-render=720`. None of these choices changes texture compression or source artwork.
 
 ## Preview on desktop
 
@@ -139,7 +139,7 @@ In Xcode, choose the **Theseus** scheme and an **iPhone Simulator** run destinat
 
 ### Share button
 
-On iOS, the title menu has a **Share** button. It opens the iOS share sheet with a short message and a link to `https://theseus-adventure.web.app`. Players can then send it through Messages, Mail, AirDrop, or an installed app such as X or Facebook. On iPad, the sheet appears as a popover pointing at the button. On macOS and other desktop builds (including a Mac `.dmg`), the title menu detects the desktop platform and shows **Share**, which opens an in-game share menu with **Copy Link**, **Post on X**, **Facebook**, **Email**, and (on macOS) **Mac Share Menu** (`NSSharingServicePicker`). Sharing earns no reward, and the game does not record whether the player shared. Android and Web leave the button hidden.
+On iOS, the title menu has a **Share** button. It opens the iOS share sheet with a short message and a link to `https://theseus-adventure.web.app`. Players can then send it through Messages, Mail, AirDrop, or an installed app such as X or Facebook. On iPad, the sheet appears as a popover pointing at the button. On macOS and other desktop builds (including a Mac `.dmg`), the title menu detects the desktop platform and shows **Share**, which opens an in-game share menu with **Copy Link**, **Post on X**, **Facebook**, **Email**, and (on macOS) **Mac Share Menu** (`NSSharingServicePicker`). Sharing earns no reward, and the game does not record whether the player shared. Android leaves the button hidden.
 
 The iOS sheet comes from a small GDExtension in `native/ios_share/` with prebuilt debug and release xcframeworks in `addons/ios_share/bin/`. `tools/export_ios.sh` copies `ios_share.gdextension` into `addons/ios_share/` only for the iOS export, hides `addons/macos_share/macos_share.gdextension` while exporting, and restores both afterward. A manual iOS export from the editor leaves out the iOS Share button. Rebuild the iOS frameworks with `tools/build_ios_share.sh`.
 
@@ -153,7 +153,17 @@ xcrun notarytool store-credentials "theseus-notary" \
 tools/export_macos.sh --notarize
 ```
 
-Keep all platforms and releases in sync (`tools/check_release_versions.py` runs automatically during `tools/export_ios.sh` and `tools/export_macos.sh` to prevent drift across iOS, macOS, and Android). For every version `X.Y.Z` shipped to the App Store, also build the notarized macOS DMG and publish it to the matching GitHub Release tag (`gh release create vX.Y.Z builds/macos/Theseus.dmg --title "Theseus X.Y.Z"`) so the **Download for macOS** button on `https://theseus-adventure.web.app` always serves the same version as the App Store.
+Keep all platforms and releases in sync (`tools/check_release_versions.py` runs automatically during `tools/export_ios.sh` and `tools/export_macos.sh` to prevent drift across iOS, macOS, and Android). Pushing a `vX.Y.Z` Git tag triggers `.github/workflows/release.yml`, which verifies that `vX.Y.Z` matches `export_presets.cfg`, builds and notarizes `Theseus.dmg`, archives and cloud-signs the iOS release for App Store Connect / TestFlight (`tools/ios_export_options.plist`), and publishes the matching GitHub Release with `Theseus.dmg` once both jobs succeed. Configure these five GitHub Actions repository secrets once (no iOS certificates or provisioning profiles are needed in CI because Xcode uses App Store Connect Cloud Signing):
+
+| Secret | Value |
+| --- | --- |
+| `ASC_KEY_P8` | App Store Connect API `.p8` private key (raw PEM or base64; **Admin** role required for Apple Cloud Signing and notarization) |
+| `ASC_KEY_ID` | App Store Connect API Key ID |
+| `ASC_ISSUER_ID` | App Store Connect API Issuer ID (UUID) |
+| `MACOS_DEVELOPER_ID_P12_BASE64` | Base64-encoded `Developer ID Application` `.p12` certificate (`base64 -i cert.p12 \| pbcopy`) |
+| `MACOS_DEVELOPER_ID_P12_PASSWORD` | Password used when exporting the `.p12` file |
+
+You can also run `.github/workflows/release.yml` manually via **Actions → Release iOS and macOS → Run workflow** with `dry_run: true` to test both builds without uploading to App Store Connect or publishing a GitHub Release. For manual local releases, build the notarized macOS DMG and publish it to the matching GitHub Release tag (`gh release create vX.Y.Z builds/macos/Theseus.dmg --title "Theseus X.Y.Z"`) so the **Download for macOS** button on `https://theseus-adventure.web.app` always serves the same version as the App Store.
 
 On this Intel Mac, profiling showed the iOS Simulator's OpenGL renderer rasterizing on the CPU. Detected simulators therefore use the separate 320×180 `preview` profile, including the UI, and scale it to the simulated display. This preview is visibly lower resolution and can still run below the game's target frame rate. Phone profiles use a fixed world budget with native-resolution UI. Use the desktop preview commands above for smoother quality comparisons, and test on a physical phone to assess mobile graphics performance.
 

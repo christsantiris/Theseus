@@ -2,7 +2,7 @@ extends Control
 
 ## Debug launcher: --level=N starts that level at its entrance.
 ## Without arguments (or with F6) it shows a picker.
-## This scene is excluded from the Web export.
+## This scene is excluded from release exports.
 
 const LEVELS_DIR := "res://scenes/levels"
 const BACKDROP := preload("res://assets/art/ui/title_backdrop.png")

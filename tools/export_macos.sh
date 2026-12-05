@@ -11,8 +11,12 @@
 # Environment overrides:
 #   GODOT           path to Godot binary (default: godot)
 #   SIGN_IDENTITY   codesign identity (default: auto-detected Developer ID Application)
+#   SIGN_KEYCHAIN   optional keychain path containing SIGN_IDENTITY (used in CI)
 #   TEAM_ID         Apple Developer Team ID used to select identity (default: KVW8V4B9WS)
 #   NOTARY_PROFILE  xcrun notarytool keychain profile name (default: theseus-notary)
+#   ASC_KEY_PATH    optional App Store Connect .p8 key path for notarization (used with ASC_KEY_ID & ASC_ISSUER_ID)
+#   ASC_KEY_ID      App Store Connect API Key ID (when using ASC_KEY_PATH)
+#   ASC_ISSUER_ID   App Store Connect API Issuer ID (when using ASC_KEY_PATH)
 set -euo pipefail
 
 MODE=release
@@ -59,15 +63,23 @@ if ! find "$TEMPLATES_DIR" -maxdepth 2 -name "macos.zip" 2>/dev/null | grep -q .
 fi
 
 SIGN_IDENTITY="${SIGN_IDENTITY:-}"
+SIGN_KEYCHAIN="${SIGN_KEYCHAIN:-}"
+CODESIGN_KEYCHAIN_ARGS=()
+FIND_IDENTITY_ARGS=()
+if [ -n "$SIGN_KEYCHAIN" ]; then
+  CODESIGN_KEYCHAIN_ARGS=(--keychain "$SIGN_KEYCHAIN")
+  FIND_IDENTITY_ARGS=("$SIGN_KEYCHAIN")
+fi
+
 if [ "$UNSIGNED" -eq 0 ] && [ -z "$SIGN_IDENTITY" ]; then
   SIGN_IDENTITY="$(
-    security find-identity -v -p codesigning 2>/dev/null \
+    security find-identity -v -p codesigning ${FIND_IDENTITY_ARGS[@]+"${FIND_IDENTITY_ARGS[@]}"} 2>/dev/null \
       | sed -n 's/.*"\(Developer ID Application:.*('"$TEAM_ID"')\)"/\1/p' \
       | head -n 1
   )"
   if [ -z "$SIGN_IDENTITY" ]; then
     SIGN_IDENTITY="$(
-      security find-identity -v -p codesigning 2>/dev/null \
+      security find-identity -v -p codesigning ${FIND_IDENTITY_ARGS[@]+"${FIND_IDENTITY_ARGS[@]}"} 2>/dev/null \
         | sed -n 's/.*"\(Developer ID Application:[^"]*\)"/\1/p' \
         | head -n 1
     )"
@@ -95,14 +107,15 @@ if [ "$UNSIGNED" -eq 0 ]; then
   echo "Signing $APP with $SIGN_IDENTITY..."
   # Sign nested dylibs and frameworks from inside out before signing the app bundle.
   while IFS= read -r -d '' nested; do
-    codesign --force --timestamp --options runtime --sign "$SIGN_IDENTITY" "$nested"
+    codesign --force --timestamp --options runtime ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$SIGN_IDENTITY" "$nested"
   done < <(find "$APP/Contents" \( -name "*.dylib" -o -name "*.so" \) -type f -print0)
 
   while IFS= read -r -d '' framework; do
-    codesign --force --timestamp --options runtime --sign "$SIGN_IDENTITY" "$framework"
+    codesign --force --timestamp --options runtime ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$SIGN_IDENTITY" "$framework"
   done < <(find "$APP/Contents/Frameworks" -maxdepth 1 -name "*.framework" -type d -print0 2>/dev/null || true)
 
   codesign --force --timestamp --options runtime \
+    ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} \
     --entitlements "$ENTITLEMENTS" \
     --sign "$SIGN_IDENTITY" \
     "$APP"
@@ -123,17 +136,30 @@ hdiutil create -volname "Theseus" -srcfolder "$STAGE" -size "${DMG_SIZE_MB}m" -o
 
 if [ "$UNSIGNED" -eq 0 ]; then
   echo "Signing $DMG with $SIGN_IDENTITY..."
-  codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG"
+  codesign --force --timestamp ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$SIGN_IDENTITY" "$DMG"
   codesign --verify --verbose=2 "$DMG"
 fi
 
 if [ "$NOTARIZE" -eq 1 ]; then
-  echo "Submitting $DMG for Apple notarization (profile: $NOTARY_PROFILE)..."
-  if ! xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait; then
-    echo "" >&2
-    echo "Notarization failed. If profile '$NOTARY_PROFILE' is not configured yet, run once:" >&2
-    echo "  xcrun notarytool store-credentials \"$NOTARY_PROFILE\" --apple-id <your-apple-id> --team-id $TEAM_ID --password <app-specific-password>" >&2
-    exit 1
+  if [ -n "${ASC_KEY_PATH:-}" ]; then
+    if [ -z "${ASC_KEY_ID:-}" ] || [ -z "${ASC_ISSUER_ID:-}" ]; then
+      echo "ASC_KEY_PATH requires ASC_KEY_ID and ASC_ISSUER_ID to be set." >&2
+      exit 2
+    fi
+    echo "Submitting $DMG for Apple notarization (App Store Connect API key $ASC_KEY_ID)..."
+    xcrun notarytool submit "$DMG" \
+      --key "$ASC_KEY_PATH" \
+      --key-id "$ASC_KEY_ID" \
+      --issuer "$ASC_ISSUER_ID" \
+      --wait
+  else
+    echo "Submitting $DMG for Apple notarization (profile: $NOTARY_PROFILE)..."
+    if ! xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait; then
+      echo "" >&2
+      echo "Notarization failed. If profile '$NOTARY_PROFILE' is not configured yet, run once:" >&2
+      echo "  xcrun notarytool store-credentials \"$NOTARY_PROFILE\" --apple-id <your-apple-id> --team-id $TEAM_ID --password <app-specific-password>" >&2
+      exit 1
+    fi
   fi
   xcrun stapler staple "$DMG"
   xcrun stapler validate "$DMG"

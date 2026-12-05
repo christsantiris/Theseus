@@ -114,7 +114,20 @@ func _run() -> void:
 					_expect(not page.is_compressed() and not page.has_mipmaps(), "Bitmap font stays uncompressed without mips: " + name)
 	var exports := ConfigFile.new()
 	exports.load("res://export_presets.cfg")
-	_expect(exports.get_value("preset.0.options", "vram_texture_compression/for_desktop") and exports.get_value("preset.0.options", "vram_texture_compression/for_mobile"), "Web ships both platform compression variants")
+	var has_ios := false
+	var has_macos := false
+	var has_web := false
+	for section in exports.get_sections():
+		if not section.begins_with("preset.") or section.ends_with(".options"):
+			continue
+		var platform: String = str(exports.get_value(section, "platform", ""))
+		if platform == "iOS":
+			has_ios = true
+		elif platform == "macOS":
+			has_macos = true
+		elif platform == "Web":
+			has_web = true
+	_expect(has_ios and has_macos and not has_web, "Export presets keep iOS and macOS without a Web preset")
 	for number in range(1, 6):
 		await _terrain(number)
 	print("PASS: texture budgets, protected textures, variants and minified terrain." if failures.is_empty() else "FAIL: " + str(failures))

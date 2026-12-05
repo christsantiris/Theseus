@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify that Android, iOS, and macOS export presets share the same version and build."""
 
+import argparse
 from pathlib import Path
 import re
 import sys
@@ -27,7 +28,21 @@ def parse_presets(text: str) -> dict[str, dict[str, str]]:
     return sections
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Verify Android, iOS, and macOS export presets share the same version and build."
+    )
+    parser.add_argument(
+        "--tag",
+        help="Optional git tag (e.g. v1.0.4) to verify against the preset version.",
+    )
+    parser.add_argument(
+        "--print-kv",
+        action="store_true",
+        help="Print key=value lines (version, build, tag) for CI consumption.",
+    )
+    args = parser.parse_args(argv)
+
     sections = parse_presets(PRESETS.read_text(encoding="utf-8"))
     platforms = {}
     for section_name, values in sections.items():
@@ -63,7 +78,21 @@ def main() -> int:
         print(f"ERROR: Empty version ({ver!r}) or build ({build!r}) in {PRESETS.name}.", file=sys.stderr)
         return 1
 
-    print(f"Release versions in sync: {ver} (build {build}) across Android, iOS, and macOS.")
+    if args.tag:
+        tag_version = args.tag[1:] if args.tag.startswith("v") else args.tag
+        if tag_version != ver:
+            print(
+                f"ERROR: Git tag {args.tag!r} does not match export_presets.cfg version {ver!r}.",
+                file=sys.stderr,
+            )
+            return 1
+
+    if args.print_kv:
+        print(f"version={ver}")
+        print(f"build={build}")
+        print(f"tag=v{ver}")
+    else:
+        print(f"Release versions in sync: {ver} (build {build}) across Android, iOS, and macOS.")
     return 0
 
 
