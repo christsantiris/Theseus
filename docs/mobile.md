@@ -71,7 +71,7 @@ finish the import, and restart the running game.
 
 ## Android
 
-The `Android` export preset builds an APK with ARM64 and x86_64 enabled, package `com.theseus.adventure`, version `1.0.2`, version code `3`. It uses Gradle so the AdMob library can be packaged. Minimum SDK and build-tool requirements come from the matching Godot template. The preset requests Internet and network-state permission so between-level ads can load.
+The `Android` export preset builds an APK with ARM64 and x86_64 enabled, package `com.theseus.adventure`, version `1.0.3`, version code `4`. It uses Gradle so the AdMob library can be packaged. Minimum SDK and build-tool requirements come from the matching Godot template. The preset requests Internet and network-state permission so between-level ads can load.
 
 Install export templates matching your Godot version through **Editor → Manage Export Templates**. Configure Java SDK Path and Android SDK Path in **Editor Settings → Export → Android**. See [Godot's Android export instructions](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) for SDK setup.
 
@@ -116,7 +116,7 @@ are needed for the enabled ARM64/x86_64 targets.
 
 ## iOS
 
-The `iOS` preset targets ARM64 iPhones and iPads running iOS 15 or later. It exports an Xcode project, with bundle identifier `com.theseus.adventure`, version `1.0.2`, and build `3`. It declares `ITSAppUsesNonExemptEncryption` as false, so uploads skip App Store Connect's encryption question. `project.godot` disables `display/window/ios/hide_home_indicator` and `display/window/ios/suppress_ui_gesture` so the Home bar stays visible and a single upward swipe opens the App Switcher or returns Home (automatically pausing gameplay). Its app icon is `assets/art/ui/app_icon.png`, a 1024×1024 painting of Theseus that is also the project icon. The Android preset uses the same art, with `app_icon_adaptive.png` padding it for adaptive launcher masks so circular icons keep his crest.
+The `iOS` preset targets ARM64 iPhones and iPads running iOS 15 or later. It exports an Xcode project, with bundle identifier `com.theseus.adventure`, version `1.0.3`, and build `4`. It declares `ITSAppUsesNonExemptEncryption` as false, so uploads skip App Store Connect's encryption question. `project.godot` disables `display/window/ios/hide_home_indicator` and `display/window/ios/suppress_ui_gesture` so the Home bar stays visible and a single upward swipe opens the App Switcher or returns Home (automatically pausing gameplay). Its app icon is `assets/art/ui/app_icon.png`, a 1024×1024 painting of Theseus that is also the project icon. The Android preset uses the same art, with `app_icon_adaptive.png` padding it for adaptive launcher masks so circular icons keep his crest.
 
 Install matching Godot export templates and Xcode on macOS. Open **Project → Export → iOS** to review the configured 10-character **App Store Team ID**. Godot requires a valid Team ID and bundle identifier even for a project-only export; use a Team ID belonging to your development team. See [Godot's iOS export instructions](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html).
 
